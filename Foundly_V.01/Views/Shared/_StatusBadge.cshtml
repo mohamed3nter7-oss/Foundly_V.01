@@ -1,0 +1,3 @@
+@* Green "Available" or yellow "Claimed" pill. *@
+@model ItemStatus
+<span class="fd-badge @(Model == ItemStatus.Claimed ? "fd-badge--claimed" : "fd-badge--available")">@Model</span>

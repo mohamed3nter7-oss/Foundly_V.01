@@ -47,7 +47,11 @@ namespace Foundly_V._01.Models
         public bool InPerson { get; set; }
         public bool ByWhatsApp { get; set; }
 
-        // Computed, not stored in the database (ignored in AppDbContext)
+        // ---- Computed, not stored in the database (ignored in AppDbContext) ----
+
         public string Reference => $"FND-{Id:D4}";
+
+        // The photo to show: the uploaded one, or a placeholder
+        public string ImageUrl => ImagePath ?? "/img/item-placeholder.svg";
     }
 }

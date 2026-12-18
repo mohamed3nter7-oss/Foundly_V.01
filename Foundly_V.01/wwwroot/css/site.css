@@ -57,3 +57,48 @@ body { margin: 0; background: var(--bg); }
     .auth-aside__title { font-size: 38px; line-height: 42px; }
     .auth-proof { display: none; }
 }
+
+/* ---------- Admin pages (sidebar layout) ---------- */
+.admin-page { background: var(--stone); min-height: 100vh; padding: 12px; display: flex; flex-wrap: wrap; gap: 12px; }
+.admin-side { flex: 0 0 248px; align-self: stretch; min-height: 640px; }
+.admin-side__bottom { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.admin-side__user { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-lg); background: rgba(255,255,255,.06); }
+.fd-side .side-button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--surface-sage); font: 500 14px/20px var(--font-sans); cursor: pointer; text-align: left; }
+.fd-side .side-button:hover { background: rgba(255,255,255,.07); color: var(--surface); }
+.admin-main { flex: 999 1 560px; min-width: 0; padding: 22px clamp(12px, 2vw, 28px) 40px; display: flex; flex-direction: column; gap: 24px; }
+.admin-header { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-end; }
+.admin-header__text { display: flex; flex-direction: column; gap: 12px; }
+.admin-header__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.admin-sub { margin: 0; color: var(--ink-muted); font-size: 15px; }
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.admin-columns { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.admin-panel-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 8px; }
+.admin-h2 { margin: 0; font: 300 26px/32px var(--font-display); letter-spacing: -.02em; }
+.admin-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-xl); padding: 20px 22px; display: flex; flex-direction: column; gap: 20px; }
+.admin-cats { margin: 0; padding: 0; list-style: none; }
+.admin-cats li { display: grid; grid-template-columns: 1fr 90px 32px; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.admin-cats li:first-child { border-top: 0; }
+.admin-cats a { color: var(--ink); text-decoration: none; font-weight: 500; }
+.admin-cats a:hover { color: var(--brand); }
+.admin-cats b { text-align: right; }
+.admin-cats__bar { height: 6px; border-radius: 99px; background: var(--stone); overflow: hidden; }
+.admin-cats__bar span { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
+.admin-filters { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 16px; }
+.admin-filter-select { border-radius: var(--radius-pill); min-height: 46px; }
+.admin-table-foot { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-muted); }
+.fd-table tr.is-removing { opacity: 0; transition: opacity .25s ease; }
+.fd-badge[data-toggle-status]:disabled { opacity: .6; cursor: wait; }
+.toast-region { position: fixed; right: 24px; bottom: 24px; z-index: 60; }
+.fd-backdrop { z-index: 50; }
+
+/* Add / Edit item form */
+.item-form { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.item-form__details { flex: 1.5 1 480px; min-width: 0; padding: 28px; }
+.item-form__photo { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.item-form__contact { flex: 1 1 100%; min-width: 0; padding: 28px; }
+.item-form__contact-head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; }
+.item-form__bar { flex: 1 1 100%; display: flex; justify-content: flex-end; gap: 10px; padding: 16px 20px; background: var(--glass-strong); border: 1px solid var(--glass-line); border-radius: var(--radius-pill); }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.form-fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.method-pill { padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); }
+.fd-upload { cursor: pointer; }

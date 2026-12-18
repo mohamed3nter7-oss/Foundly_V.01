@@ -1,0 +1,99 @@
+@model ManageItemsViewModel
+@{
+    ViewData["Title"] = "Manage items";
+    Layout = "_AdminLayout";
+    var hasFilters = !string.IsNullOrWhiteSpace(Model.Q) || Model.CategoryId.HasValue || Model.Status.HasValue;
+}
+
+<div class="admin-header">
+    <div class="admin-header__text">
+        <p class="fd-overline">Admin <i></i> Items</p>
+        <h1 class="fd-h1">Manage <span class="fd-accent-word">items</span></h1>
+        <p class="admin-sub">Create, update, mark as claimed, or remove found items. Click a status to change it.</p>
+    </div>
+    <div class="admin-header__actions">
+        <a class="fd-btn fd-btn--primary fd-btn--arrow" asp-action="Create">Add New Item<span class="fd-btn__arrow"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></a>
+    </div>
+</div>
+
+<div class="fd-table-wrap" style="padding:0">
+    @* GET form: filters are in the URL. site.js submits it when a dropdown changes. *@
+    <form class="admin-filters" asp-action="Items" method="get" data-autosubmit>
+        <div class="fd-search fd-search--compact" role="search" style="flex:1 1 280px;max-width:380px">
+            <svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>
+            <label class="fd-sr" for="mq">Search items</label>
+            <input id="mq" name="q" type="search" placeholder="Search by name or reference" value="@Model.Q">
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+            <label class="fd-sr" for="mc">Category</label>
+            <select id="mc" name="categoryId" class="fd-select admin-filter-select" style="width:200px">
+                <option value="">All categories</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Value" selected="@(c.Value == Model.CategoryId?.ToString())">@c.Text</option>
+                }
+            </select>
+            <label class="fd-sr" for="ms">Status</label>
+            <select id="ms" name="status" class="fd-select admin-filter-select" style="width:160px">
+                <option value="">All statuses</option>
+                <option value="Available" selected="@(Model.Status == ItemStatus.Available)">Available</option>
+                <option value="Claimed" selected="@(Model.Status == ItemStatus.Claimed)">Claimed</option>
+            </select>
+            @if (hasFilters)
+            {
+                <a class="fd-btn fd-btn--ghost fd-btn--sm" asp-action="Items">Clear filters</a>
+            }
+            <noscript><button class="fd-btn fd-btn--secondary fd-btn--sm" type="submit">Apply</button></noscript>
+        </div>
+    </form>
+
+    <table class="fd-table">
+        <thead><tr><th>Image</th><th>Item name</th><th>Category</th><th>Location</th><th>Date found</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr data-item-row data-id="@item.Id" data-name="@item.Name" data-ref="#@item.Reference" data-img="@item.ImageUrl">
+                    <td><img class="fd-table__thumb" src="@item.ImageUrl" alt=""></td>
+                    <td><span class="fd-table__name">@item.Name</span><span class="fd-table__sub">#@item.Reference</span></td>
+                    <td>@item.Category?.Name</td>
+                    <td>@item.Location</td>
+                    <td style="white-space:nowrap">@Format.Date(item.DateFound)</td>
+                    <td>
+                        <button type="button" data-toggle-status title="Click to change status" style="border:0;cursor:pointer"
+                                class="fd-badge @(item.Status == ItemStatus.Claimed ? "fd-badge--claimed" : "fd-badge--available")">@item.Status</button>
+                    </td>
+                    <td>
+                        <div class="fd-table__actions">
+                            <a class="fd-btn fd-btn--icon" asp-controller="Items" asp-action="Details" asp-route-id="@item.Id" aria-label="View @item.Name"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></a>
+                            <a class="fd-btn fd-btn--icon" asp-action="Edit" asp-route-id="@item.Id" aria-label="Edit @item.Name"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"></path></svg></a>
+                            <button type="button" class="fd-btn fd-btn--icon is-danger" data-delete aria-label="Delete @item.Name"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"></path></svg></button>
+                        </div>
+                    </td>
+                </tr>
+            }
+            <tr data-empty-row @(Model.Items.Count == 0 ? "" : "hidden")>
+                <td colspan="7" style="text-align:center;color:var(--ink-muted);padding:36px">
+                    @(hasFilters ? "No items match these filters." : "No items yet.")
+                    <a asp-action="Create">Add a new item</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="admin-table-foot">
+        <span>Showing <span data-shown-count>@Model.Items.Count</span> of <span data-total-count>@Model.TotalCount</span> items</span>
+    </div>
+</div>
+
+@* Delete confirmation (design: "Delete this item?"). site.js fills it in and opens it. *@
+<div class="fd-backdrop" id="delete-dialog" hidden>
+    <div class="fd-modal" role="alertdialog" aria-modal="true" aria-labelledby="dt" aria-describedby="dd">
+        <div class="fd-modal__icon"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"></path></svg></div>
+        <h2 class="fd-modal__title" id="dt">Delete this item?</h2>
+        <p class="fd-modal__text" id="dd">It will be removed from Foundly for everyone. This can’t be undone.</p>
+        <div class="fd-modal__item"><img class="fd-table__thumb" data-dialog-img src="" alt=""><span data-dialog-name></span><span data-dialog-ref style="margin-left:auto;color:var(--ink-muted);font-weight:500"></span></div>
+        <div class="fd-modal__actions">
+            <button class="fd-btn fd-btn--secondary" type="button" data-dialog-cancel>Cancel</button>
+            <button class="fd-btn fd-btn--danger" type="button" data-dialog-confirm>Confirm Delete</button>
+        </div>
+    </div>
+</div>

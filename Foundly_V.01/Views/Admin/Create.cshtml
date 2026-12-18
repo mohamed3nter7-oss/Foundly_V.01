@@ -1,0 +1,22 @@
+@model ItemFormViewModel
+@{
+    ViewData["Title"] = "Add new item";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-header">
+    <div class="admin-header__text">
+        <p class="fd-overline">Admin <i></i> Items <i></i> New</p>
+        <h1 class="fd-h1">Add a new <span class="fd-accent-word">item</span></h1>
+        <p class="admin-sub">Fields marked * are required. The item goes live as soon as you save.</p>
+    </div>
+    <div class="admin-header__actions">
+        <a class="fd-btn fd-btn--secondary fd-btn--sm" asp-action="Items"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Back to Manage Items</a>
+    </div>
+</div>
+
+<partial name="_ItemForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

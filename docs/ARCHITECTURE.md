@@ -330,7 +330,7 @@ Each step ends with a working build. Commit and push after every step.
 |---|---|---|
 | **1. Foundation** | Razor Pages → MVC, EF Core + SQL Server LocalDB, Identity with roles, models, `AppDbContext`, `DbSeeder`, first migration | ✅ Done |
 | **2. Accounts** | `AccountController`: Register (gets the User role), Login, Logout, AccessDenied, ForgotPassword + view models and validation | ✅ Done |
-| **3. Admin** | `AdminController` (`[Authorize(Roles="Admin")]`): Dashboard, Manage Items, Create/Edit with photo upload (`ImageStorage`), AJAX delete and status toggle | ⏳ |
+| **3. Admin** | `AdminController` (`[Authorize(Roles="Admin")]`): Dashboard, Manage Items, Create/Edit with photo upload (`ImageStorage`), AJAX delete and status toggle | ✅ Done |
 | **4. Public & User pages** | Role-tailored `Home.Index` (landing / User homepage / redirect Admin), `ItemsController` Browse with filters, live-search partial, Details (contact block only when signed in) | ⏳ |
 | **5. Design & polish** | Layouts and views styled with the Foundly design CSS, `site.js` features, full test checklist (§10) | ⏳ |
 
@@ -357,6 +357,20 @@ After you change a model: `dotnet ef migrations add <Name> -o Data/Migrations`, 
 - `wwwroot/css/site.css`: auth page styles, and rules that make ASP.NET validation classes (`input-validation-error`, `field-validation-error`) look like the design's `fd-field--invalid` / `fd-error`.
 - `wwwroot/js/site.js`: password show/hide toggle. Client-side validation comes from `_ValidationScriptsPartial` (jQuery unobtrusive), which is **JS feature #1**.
 - `Views/Shared/_LoginPartial.cshtml`: temporary Login / Log out links in the template navbar until Step 4 replaces it.
+
+### What Step 3 changed
+- `Controllers/AdminController.cs` (`[Authorize(Roles = Roles.Admin)]` on the class):
+  - `Index`: dashboard counts (total / available / claimed / added this week), 5 newest items, items per category.
+  - `Items`: Manage Items with search (name, description or reference like `#FND-0007`), category and status filters in the URL.
+  - `Create` / `Edit`: GET shows the form, POST validates, saves the photo and redirects with a `TempData["Toast"]` message.
+  - `Delete` / `ToggleStatus`: POST with anti-forgery token, return JSON for `site.js`.
+- `Services/ImageStorage.cs`: checks the photo (JPG/PNG/WebP, ≤ 5 MB), saves it as `wwwroot/uploads/{guid}.ext`, deletes it on replace/remove/delete. Seeded `/img/items` photos are never deleted.
+- `ViewModels/`: `ItemFormViewModel` (all form rules; `IValidatableObject` for "at least one contact method" and "date not in the future"; `FromEntity` / `ApplyTo` mapping), `DashboardViewModel`, `ManageItemsViewModel`.
+- `Helpers/Offices.cs` (the "Fill from a saved office" list), `Helpers/Format.cs` (dates like "13 Dec 2026", initials).
+- `Views/Shared/_AdminLayout.cshtml` (sidebar, logout, toast), `_StatusBadge.cshtml`, `Views/Admin/` (Index, Items + delete dialog, Create, Edit, shared `_ItemForm`).
+- `wwwroot/js/site.js`: **JS feature #3** delete without reload, **#4** status toggle, **#5** photo preview + drag and drop, plus "fill from saved office" and auto-submitting filters.
+- `FoundItem.ImageUrl` (not stored) returns the photo or `/img/item-placeholder.svg`.
+- Changed from the design: the dashboard's "Recent activity" panel shows **Items by category** instead (no audit table needed); Manage Items shows all results with no paging.
 
 ---
 

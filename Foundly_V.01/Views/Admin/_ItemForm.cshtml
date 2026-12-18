@@ -1,0 +1,176 @@
+@* The Add item and Edit item form (same fields, same rules). *@
+@model ItemFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+    var hasPhoto = !string.IsNullOrEmpty(Model.CurrentImagePath) && !Model.RemovePhoto;
+    var errorCount = ViewData.ModelState.Values.Count(v => v.Errors.Count > 0);
+}
+
+@if (errorCount > 0)
+{
+    <div class="fd-alert fd-alert--error" role="alert">
+        <svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V13M12 16.5v.01"></path></svg>
+        <div><strong>@(errorCount == 1 ? "1 field needs" : $"{errorCount} fields need") your attention</strong>Fix the highlighted fields below, then save again.</div>
+    </div>
+}
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : null)" method="post" enctype="multipart/form-data"
+      class="item-form" data-item-form>
+    <input type="hidden" asp-for="Id" />
+
+    @* ---------- Item details ---------- *@
+    <section class="admin-card item-form__details">
+        <h2 class="admin-h2">Item details</h2>
+
+        <div class="fd-field">
+            <label class="fd-label" asp-for="Name">Item name<span class="fd-req" aria-hidden="true">*</span></label>
+            <input asp-for="Name" class="fd-input" />
+            <span asp-validation-for="Name" class="fd-error"></span>
+            <span class="fd-help">What someone would recognise: colour, brand, a detail.</span>
+        </div>
+
+        <div class="form-grid">
+            <div class="fd-field">
+                <label class="fd-label" asp-for="CategoryId">Category<span class="fd-req" aria-hidden="true">*</span></label>
+                <select asp-for="CategoryId" asp-items="Model.Categories" class="fd-select">
+                    <option value="">Choose…</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="fd-error"></span>
+            </div>
+            <div class="fd-field">
+                <label class="fd-label" asp-for="Location">Location in Assiut<span class="fd-req" aria-hidden="true">*</span></label>
+                <select asp-for="Location" asp-items="Model.Locations" class="fd-select">
+                    <option value="">Choose a location</option>
+                </select>
+                <span asp-validation-for="Location" class="fd-error"></span>
+            </div>
+        </div>
+
+        <div class="fd-field">
+            <label class="fd-label" asp-for="Description">Description<span class="fd-req" aria-hidden="true">*</span></label>
+            <textarea asp-for="Description" class="fd-textarea" placeholder="Where exactly was it found, what does it look like, what's inside?"></textarea>
+            <span asp-validation-for="Description" class="fd-error"></span>
+            <span class="fd-help">Don’t list cash, card numbers or ID numbers.</span>
+        </div>
+
+        <div class="form-grid" style="align-items:start">
+            <div class="fd-field">
+                <label class="fd-label" asp-for="DateFound">Date found<span class="fd-req" aria-hidden="true">*</span></label>
+                <input asp-for="DateFound" type="date" asp-format="{0:yyyy-MM-dd}" max="@today" class="fd-input" />
+                <span asp-validation-for="DateFound" class="fd-error"></span>
+            </div>
+            <fieldset class="form-fieldset">
+                <legend class="fd-label" style="margin-bottom:8px">Status<span class="fd-req" aria-hidden="true">*</span></legend>
+                <div class="fd-segment">
+                    <label>
+                        <input type="radio" asp-for="Status" value="@ItemStatus.Available" />
+                        <span><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12.3 2.8 2.7L16 9.5"></path></svg>Available</span>
+                    </label>
+                    <label>
+                        <input type="radio" asp-for="Status" value="@ItemStatus.Claimed" />
+                        <span><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5V4.5h8l9 9-8 8Z"></path><circle cx="8" cy="9" r="1.5"></circle></svg>Claimed</span>
+                    </label>
+                </div>
+            </fieldset>
+        </div>
+    </section>
+
+    @* ---------- Photo ---------- *@
+    <section class="item-form__photo">
+        <div class="admin-card" style="padding:24px;gap:14px">
+            <h2 class="admin-h2">Photo</h2>
+
+            <input type="hidden" asp-for="RemovePhoto" data-remove-photo />
+
+            @* Preview: the saved photo (Edit) or the file just chosen (site.js) *@
+            <div class="fd-upload-preview" data-photo-preview @(hasPhoto ? "" : "hidden")>
+                <img src="@(hasPhoto ? Model.CurrentImagePath : "")" alt="Photo of the item" data-photo-img>
+                <button class="fd-btn fd-btn--icon" type="button" aria-label="Remove photo" data-photo-remove>
+                    <svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                </button>
+            </div>
+
+            <label class="fd-upload" style="min-height:260px" data-photo-drop @(hasPhoto ? "hidden" : "")>
+                <span class="fd-upload__icon"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"></rect><circle cx="9" cy="9" r="1.8"></circle><path d="m20.5 15-4.5-4.5L6 20.5"></path></svg></span>
+                <span><strong>Upload a photo</strong> or drag it here</span>
+                <span class="fd-help">JPG, PNG or WebP · up to 5 MB · 4:3 works best</span>
+                <input asp-for="Photo" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="fd-sr" data-photo-input />
+            </label>
+            <span asp-validation-for="Photo" class="fd-error" data-photo-error></span>
+
+            <p class="fd-help" style="margin:0">Optional. Without a photo the item shows a placeholder. Blur any names or ID numbers before uploading.</p>
+        </div>
+    </section>
+
+    @* ---------- Contact & retrieval ---------- *@
+    <section class="admin-card item-form__contact" aria-labelledby="cr-h">
+        <div class="item-form__contact-head">
+            <div style="display:flex;flex-direction:column;gap:6px;max-width:620px">
+                <h2 id="cr-h" class="admin-h2">Contact &amp; retrieval</h2>
+                <p class="fd-help" style="margin:0;font-size:13px">Who is holding <b style="color:var(--ink)">this item</b> and how the owner gets it back. These details are saved with this item only; changing them won’t affect other items.</p>
+            </div>
+            <div class="fd-field" style="min-width:280px">
+                <label class="fd-label" for="saved-office">Fill from a saved office</label>
+                <select id="saved-office" class="fd-select" data-office-select>
+                    <option value="">Choose an office…</option>
+                    @foreach (var office in Offices.All)
+                    {
+                        <option value="@office.Name" data-phone="@office.Phone" data-address="@office.Address" data-hours="@office.Hours">@office.Name</option>
+                    }
+                </select>
+                <span class="fd-help">Copies the details below. You can still edit them for this item.</span>
+            </div>
+        </div>
+
+        <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start">
+            <div class="fd-field">
+                <label class="fd-label" asp-for="OfficeName">Responsible organization / office name<span class="fd-req" aria-hidden="true">*</span></label>
+                <input asp-for="OfficeName" class="fd-input" />
+                <span asp-validation-for="OfficeName" class="fd-error"></span>
+                <span class="fd-help">The place that physically holds the item.</span>
+            </div>
+            <div class="fd-field">
+                <label class="fd-label" asp-for="ContactPerson">Contact person <span style="font-weight:400;color:var(--ink-muted)">(optional)</span></label>
+                <input asp-for="ContactPerson" class="fd-input" placeholder="Name and role, e.g. duty supervisor" />
+                <span asp-validation-for="ContactPerson" class="fd-error"></span>
+            </div>
+            <div class="fd-field">
+                <label class="fd-label" asp-for="ContactPhone">Contact phone number<span class="fd-req" aria-hidden="true">*</span></label>
+                <input asp-for="ContactPhone" class="fd-input" type="tel" placeholder="088 000 0000" />
+                <span asp-validation-for="ContactPhone" class="fd-error"></span>
+            </div>
+            <div class="fd-field">
+                <label class="fd-label" asp-for="OfficeHours">Office hours <span style="font-weight:400;color:var(--ink-muted)">(optional)</span></label>
+                <input asp-for="OfficeHours" class="fd-input" placeholder="Saturday to Thursday, 9:00 am – 5:00 pm" />
+                <span asp-validation-for="OfficeHours" class="fd-error"></span>
+            </div>
+        </div>
+
+        <fieldset class="form-fieldset" data-contact-methods>
+            <legend class="fd-label" style="margin-bottom:8px">Available contact methods<span class="fd-req" aria-hidden="true">*</span></legend>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <label class="fd-check method-pill"><input asp-for="ByPhone" /> <svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"></rect><path d="M11 17.5h2"></path></svg>Phone call</label>
+                <label class="fd-check method-pill"><input asp-for="InPerson" /> <svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5h16M6 20.5V5.5l7-2v17M13 8h5v12.5M9 8.5h1M9 12h1M9 15.5h1"></path></svg>In person</label>
+                <label class="fd-check method-pill"><input asp-for="ByWhatsApp" /> WhatsApp</label>
+            </div>
+            @* Not linked with asp-validation-for: jQuery validation would clear the message
+               that site.js writes here. The server's message (from Validate()) is shown directly. *@
+            @{ var methodsError = ViewData.ModelState[nameof(ItemFormViewModel.ByPhone)]?.Errors.FirstOrDefault()?.ErrorMessage; }
+            <span class="fd-error @(methodsError is null ? "field-validation-valid" : "field-validation-error")" data-methods-error>@methodsError</span>
+            <span class="fd-help">Choose at least one.</span>
+        </fieldset>
+
+        <div class="fd-field">
+            <label class="fd-label" asp-for="RetrievalAddress">Retrieval location (full address)<span class="fd-req" aria-hidden="true">*</span></label>
+            <input asp-for="RetrievalAddress" class="fd-input" />
+            <span asp-validation-for="RetrievalAddress" class="fd-error"></span>
+            <span class="fd-help">Building, room or desk, street and area, so visitors can find it.</span>
+        </div>
+    </section>
+
+    <div class="item-form__bar">
+        <a class="fd-btn fd-btn--ghost" asp-action="Items">Cancel</a>
+        <button class="fd-btn fd-btn--brand fd-btn--arrow" type="submit">@(isEdit ? "Save Changes" : "Save Item")<span class="fd-btn__arrow" style="color:var(--brand)"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"></path></svg></span></button>
+    </div>
+</form>

@@ -1,0 +1,99 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Admin dashboard";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-header">
+    <div class="admin-header__text">
+        <p class="fd-overline">Admin <i></i> Overview</p>
+        <h1 class="fd-h1">@Model.Greeting, <span class="fd-accent-word">@Model.AdminFirstName</span></h1>
+        <p class="admin-sub">
+            @(Model.AddedToday == 1 ? "1 item was" : $"{Model.AddedToday} items were") added today.
+            @if (Model.WithoutPhoto > 0)
+            {
+                @($"{Model.WithoutPhoto} {(Model.WithoutPhoto == 1 ? "is" : "are")} waiting for a photo.")
+            }
+        </p>
+    </div>
+    <div class="admin-header__actions">
+        <form class="fd-search fd-search--compact" role="search" style="width:280px" asp-action="Items" method="get">
+            <svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>
+            <label class="fd-sr" for="aq">Search items</label>
+            <input id="aq" name="q" type="search" placeholder="Search items">
+        </form>
+        <a class="fd-btn fd-btn--primary fd-btn--arrow" asp-action="Create">Add New Item<span class="fd-btn__arrow"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></a>
+    </div>
+</div>
+
+<div class="admin-stats">
+    <div class="fd-stat">
+        <div class="fd-stat__top"><span class="fd-stat__label">Total found items</span><span class="fd-stat__icon fd-stat__icon--brand"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5ZM3.5 7.5 12 12l8.5-4.5M12 12v9"></path></svg></span></div>
+        <span class="fd-stat__value">@Model.TotalItems</span>
+        <span class="fd-stat__delta"><b>+@Model.AddedThisWeek</b> this week</span>
+    </div>
+    <div class="fd-stat">
+        <div class="fd-stat__top"><span class="fd-stat__label">Available</span><span class="fd-stat__icon fd-stat__icon--accent"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg></span></div>
+        <span class="fd-stat__value">@Model.AvailableItems</span>
+        <span class="fd-stat__delta">@Model.Percent(Model.AvailableItems)% of all items</span>
+    </div>
+    <div class="fd-stat">
+        <div class="fd-stat__top"><span class="fd-stat__label">Claimed</span><span class="fd-stat__icon fd-stat__icon--highlight"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12.3 2.8 2.7L16 9.5"></path></svg></span></div>
+        <span class="fd-stat__value">@Model.ClaimedItems</span>
+        <span class="fd-stat__delta">@Model.Percent(Model.ClaimedItems)% returned to their owners</span>
+    </div>
+    <a class="fd-cta-card ph-dusk" asp-action="Create" style="text-decoration:none;min-height:150px;justify-content:space-between">
+        <div class="fd-cta-card__top"><span class="fd-overline" style="color:var(--surface-sage)">Quick add</span><span class="fd-btn fd-btn--icon fd-btn--sm" aria-hidden="true"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></div>
+        <h3 style="margin:0">Add a found<br>item</h3>
+    </a>
+</div>
+
+<div class="admin-columns">
+    <section style="flex:1.6 1 520px;min-width:0" aria-labelledby="ra">
+        <div class="fd-table-wrap">
+            <div class="admin-panel-head">
+                <h2 id="ra" class="admin-h2">Recently added</h2>
+                <a class="fd-card__link" asp-action="Items">Manage all<span><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+            </div>
+            <table class="fd-table">
+                <thead><tr><th>Image</th><th>Item</th><th>Date found</th><th>Status</th><th style="text-align:right">Edit</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.RecentItems)
+                    {
+                        <tr>
+                            <td><img class="fd-table__thumb" src="@item.ImageUrl" alt=""></td>
+                            <td><span class="fd-table__name">@item.Name</span><span class="fd-table__sub">#@item.Reference · @item.Location</span></td>
+                            <td style="white-space:nowrap">@Format.Date(item.DateFound)</td>
+                            <td><partial name="_StatusBadge" model="item.Status" /></td>
+                            <td>
+                                <div class="fd-table__actions">
+                                    <a class="fd-btn fd-btn--icon" asp-action="Edit" asp-route-id="@item.Id" aria-label="Edit @item.Name"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"></path></svg></a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.RecentItems.Count == 0)
+                    {
+                        <tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:28px">No items yet. <a asp-action="Create">Add the first one</a>.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    @* The design shows a "Recent activity" feed here. That needs an audit table,
+       so to keep the project simple we show items per category instead. *@
+    <section class="admin-card" style="flex:1 1 320px;min-width:0" aria-labelledby="bc">
+        <h2 id="bc" class="admin-h2" style="margin-bottom:8px">Items by category</h2>
+        <ul class="admin-cats">
+            @foreach (var c in Model.ByCategory)
+            {
+                <li>
+                    <a asp-action="Items" asp-route-categoryId="@c.CategoryId">@c.Name</a>
+                    <span class="admin-cats__bar" aria-hidden="true"><span style="width:@Model.Percent(c.Count)%"></span></span>
+                    <b>@c.Count</b>
+                </li>
+            }
+        </ul>
+    </section>
+</div>

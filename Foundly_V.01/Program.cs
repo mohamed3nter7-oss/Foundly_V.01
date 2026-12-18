@@ -1,5 +1,6 @@
 using Foundly_V._01.Data;
 using Foundly_V._01.Models;
+using Foundly_V._01.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,6 +34,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // MVC: controllers + views
 builder.Services.AddControllersWithViews();
+
+// Saves and deletes item photos in wwwroot/uploads
+builder.Services.AddScoped<ImageStorage>();
 
 var app = builder.Build();
 

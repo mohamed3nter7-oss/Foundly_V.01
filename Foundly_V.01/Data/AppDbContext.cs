@@ -19,6 +19,7 @@ namespace Foundly_V._01.Data
             base.OnModelCreating(builder); // required for the Identity tables
 
             builder.Entity<FoundItem>().Ignore(i => i.Reference);
+            builder.Entity<FoundItem>().Ignore(i => i.ImageUrl);
 
             // A category can't be deleted while items still use it
             builder.Entity<FoundItem>()

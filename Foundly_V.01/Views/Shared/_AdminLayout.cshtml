@@ -1,0 +1,72 @@
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var user = await UserManager.GetUserAsync(User);
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string? Current(params string[] actions) => actions.Contains(action) ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Foundly — @ViewData["Title"]</title>
+    <link rel="icon" href="~/img/logo-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/foundly.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @* Token used by site.js for the AJAX delete / status calls *@
+    @Html.AntiForgeryToken()
+
+    <div class="fd-root admin-page">
+        <aside class="fd-side admin-side" aria-label="Admin">
+            <div class="fd-side__brand">
+                <a asp-controller="Admin" asp-action="Index" aria-label="Foundly admin home"><img src="~/img/logo-light.svg" alt="Foundly" style="height:28px;display:block"></a>
+            </div>
+            <a asp-controller="Admin" asp-action="Index" aria-current="@Current("Index")">
+                <svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg>Dashboard
+            </a>
+            <a asp-controller="Admin" asp-action="Items" aria-current="@Current("Items", "Edit")">
+                <svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path></svg>Manage Items
+            </a>
+            <a asp-controller="Admin" asp-action="Create" aria-current="@Current("Create")">
+                <svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add New Item
+            </a>
+            <div class="fd-side__label">Site</div>
+            <a asp-controller="Items" asp-action="Index">
+                <svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"></path></svg>View public site
+            </a>
+
+            <div class="admin-side__bottom">
+                <div class="admin-side__user">
+                    <span class="fd-avatar" aria-hidden="true" style="width:38px;height:38px;border-color:rgba(255,255,255,.2)">@Format.Initials(user?.FirstName, user?.LastName)</span>
+                    <span style="display:flex;flex-direction:column;font-size:13px;line-height:18px">
+                        <b style="font-weight:600">@user?.FirstName @user?.LastName</b>
+                        <span style="color:var(--sage)">Admin</span>
+                    </span>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="side-button">
+                        <svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15M10 16l4-4-4-4M14 12H4"></path></svg>Log out
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            @RenderBody()
+        </main>
+    </div>
+
+    @* Small dark message at the bottom right. site.js shows it after AJAX actions;
+       TempData["Toast"] shows it after Create / Edit redirects. *@
+    <div class="fd-alert fd-toast toast-region" id="toast" role="status" aria-live="polite" @(TempData["Toast"] is null ? "hidden" : "")>
+        <svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12.3 2.8 2.7L16 9.5"></path></svg>
+        <span id="toast-text">@TempData["Toast"]</span>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
