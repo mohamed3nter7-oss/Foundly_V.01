@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Access denied";
+    Layout = "_AuthLayout";
+    ViewData["AsideLine1"] = "This area is";
+    ViewData["AsideLine2"] = "for admins only.";
+    ViewData["AsideLead"] = "Admins add, update and remove found items. You can still browse everything that was handed in.";
+}
+
+<div style="display:flex;flex-direction:column;gap:24px">
+    <span style="width:72px;height:72px;border-radius:50%;background:var(--danger-tint);color:var(--danger);display:grid;place-items:center">
+        <svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+    </span>
+    <div class="auth-heading">
+        <p class="fd-overline">Access denied</p>
+        <h1 class="fd-h1">You can’t open <span class="fd-accent-word">this page</span></h1>
+        <p class="auth-sub">Your account doesn’t have permission for this page. If you think it should, contact a Foundly admin.</p>
+    </div>
+    <a class="fd-btn fd-btn--primary fd-btn--lg fd-btn--arrow fd-btn--block auth-submit" asp-controller="Home" asp-action="Index">
+        Go to the homepage<span class="fd-btn__arrow"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+    </a>
+</div>

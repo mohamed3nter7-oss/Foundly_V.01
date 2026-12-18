@@ -329,7 +329,7 @@ Each step ends with a working build. Commit and push after every step.
 | Step | What | Status |
 |---|---|---|
 | **1. Foundation** | Razor Pages → MVC, EF Core + SQL Server LocalDB, Identity with roles, models, `AppDbContext`, `DbSeeder`, first migration | ✅ Done |
-| **2. Accounts** | `AccountController`: Register (gets the User role), Login, Logout, AccessDenied, ForgotPassword + view models and validation | ⏳ |
+| **2. Accounts** | `AccountController`: Register (gets the User role), Login, Logout, AccessDenied, ForgotPassword + view models and validation | ✅ Done |
 | **3. Admin** | `AdminController` (`[Authorize(Roles="Admin")]`): Dashboard, Manage Items, Create/Edit with photo upload (`ImageStorage`), AJAX delete and status toggle | ⏳ |
 | **4. Public & User pages** | Role-tailored `Home.Index` (landing / User homepage / redirect Admin), `ItemsController` Browse with filters, live-search partial, Details (contact block only when signed in) | ⏳ |
 | **5. Design & polish** | Layouts and views styled with the Foundly design CSS, `site.js` features, full test checklist (§10) | ⏳ |
@@ -348,6 +348,15 @@ After you change a model: `dotnet ef migrations add <Name> -o Data/Migrations`, 
 - Packages (all 10.0.16): `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.EntityFrameworkCore.Tools`.
 - Copied the design's CSS (`wwwroot/css/foundly.css`), fonts (`wwwroot/fonts`) and images (`wwwroot/img`) from `Claude Design UI-UX/assets/` with readable names.
 - `wwwroot/uploads/` is git-ignored (kept with a `.gitkeep`).
+
+### What Step 2 changed
+- `Controllers/AccountController.cs`: Register (creates the user, adds the **User** role, signs in), Login (`PasswordSignInAsync` with lockout, only local `returnUrl`s), Logout (POST + anti-forgery), ForgotPassword (no email: tells the user to contact an admin), AccessDenied.
+- `ViewModels/`: `LoginViewModel`, `RegisterViewModel` (Egyptian phone regex, password ≥ 8 with a digit, `[Compare]` confirm), `ForgotPasswordViewModel`.
+- `Views/Shared/_AuthLayout.cshtml`: the design's split-screen layout (photo panel + form). `_FormErrors` shows form-level errors as the design's red alert; `_PasswordReveal` is the eye button.
+- `Views/Account/`: Login, Register, ForgotPassword, AccessDenied built from the design markup.
+- `wwwroot/css/site.css`: auth page styles, and rules that make ASP.NET validation classes (`input-validation-error`, `field-validation-error`) look like the design's `fd-field--invalid` / `fd-error`.
+- `wwwroot/js/site.js`: password show/hide toggle. Client-side validation comes from `_ValidationScriptsPartial` (jQuery unobtrusive), which is **JS feature #1**.
+- `Views/Shared/_LoginPartial.cshtml`: temporary Login / Log out links in the template navbar until Step 4 replaces it.
 
 ---
 

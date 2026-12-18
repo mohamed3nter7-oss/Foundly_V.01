@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Foundly — @ViewData["Title"]</title>
+    <link rel="icon" href="~/img/logo-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/foundly.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @* Split screen used by Login, Register, Forgot password and Access denied:
+       photo panel on the left, the form on the right. Each view sets the panel text. *@
+    <div class="fd-root auth-page">
+        <aside class="ph-dusk auth-aside">
+            <a asp-controller="Home" asp-action="Index" aria-label="Foundly home">
+                <img src="~/img/logo-light.svg" alt="Foundly" class="auth-logo">
+            </a>
+            <div class="auth-aside__body">
+                <p class="fd-overline" style="color:var(--surface-sage)">Lost <i></i> Found <i></i> Returned</p>
+                <h2 class="auth-aside__title">@ViewData["AsideLine1"]<br>@ViewData["AsideLine2"]</h2>
+                <p class="auth-aside__lead">@ViewData["AsideLead"]</p>
+                <div class="fd-glass--dark auth-proof">
+                    <img src="~/img/items/black-wallet.jpg" alt="">
+                    <div>
+                        <b>Black leather wallet returned</b>
+                        <span>Picked up at Assiut Railway Station · 2 days after it was found</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        <main class="auth-main">
+            <div class="auth-card">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

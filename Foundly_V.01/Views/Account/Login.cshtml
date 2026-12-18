@@ -1,0 +1,50 @@
+@model Foundly_V._01.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "_AuthLayout";
+    ViewData["AsideLine1"] = "Lost something?";
+    ViewData["AsideLine2"] = "Let’s bring it back.";
+    ViewData["AsideLead"] = "Sign in to search faster and keep an eye on new items found near the places you go.";
+}
+
+<div class="auth-heading">
+    <p class="fd-overline">Sign in</p>
+    <h1 class="fd-h1">Welcome <span class="fd-accent-word">back</span></h1>
+    <p class="auth-sub">Log in to keep track of the items you’re looking for.</p>
+</div>
+
+<partial name="_FormErrors" model='"We couldn’t log you in"' />
+
+<form asp-action="Login" method="post" class="auth-form">
+    <input type="hidden" asp-for="ReturnUrl" />
+
+    <div class="fd-field">
+        <label class="fd-label" asp-for="Email">Email<span class="fd-req" aria-hidden="true">*</span></label>
+        <input asp-for="Email" class="fd-input" autocomplete="email" placeholder="name@example.com" />
+        <span asp-validation-for="Email" class="fd-error"></span>
+    </div>
+
+    <div class="fd-field">
+        <div style="display:flex;justify-content:space-between">
+            <label class="fd-label" asp-for="Password">Password<span class="fd-req" aria-hidden="true">*</span></label>
+            <a asp-action="ForgotPassword" style="font-size:13px;color:var(--ink-muted)">Forgot password?</a>
+        </div>
+        <div class="fd-input-wrap">
+            <input asp-for="Password" class="fd-input" autocomplete="current-password" />
+            <partial name="_PasswordReveal" />
+        </div>
+        <span asp-validation-for="Password" class="fd-error"></span>
+    </div>
+
+    <label class="fd-check"><input asp-for="RememberMe" /> Remember me</label>
+
+    <button class="fd-btn fd-btn--primary fd-btn--lg fd-btn--arrow fd-btn--block auth-submit" type="submit">
+        Log in<span class="fd-btn__arrow"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+    </button>
+</form>
+
+<p class="auth-switch">New to Foundly? <a asp-action="Register">Create an account</a></p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

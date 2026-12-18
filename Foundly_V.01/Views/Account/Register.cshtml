@@ -1,0 +1,74 @@
+@model Foundly_V._01.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+    Layout = "_AuthLayout";
+    ViewData["AsideLine1"] = "Every item has";
+    ViewData["AsideLine2"] = "an owner.";
+    ViewData["AsideLead"] = "Create an account to search faster and get back what’s yours. New accounts start as regular users.";
+}
+
+<div class="auth-heading">
+    <p class="fd-overline">Create account</p>
+    <h1 class="fd-h1">Join <span class="fd-accent-word">Foundly</span></h1>
+    <p class="auth-sub">Free for everyone in Assiut. It takes less than a minute.</p>
+</div>
+
+<partial name="_FormErrors" model='"We couldn’t create your account"' />
+
+<form asp-action="Register" method="post" class="auth-form" style="gap:16px">
+    <p style="margin:0;font-size:12px;color:var(--ink-muted)"><span style="color:var(--danger)">*</span> Required</p>
+
+    <div class="auth-row">
+        <div class="fd-field">
+            <label class="fd-label" asp-for="FirstName">First name<span class="fd-req" aria-hidden="true">*</span></label>
+            <input asp-for="FirstName" class="fd-input" autocomplete="given-name" />
+            <span asp-validation-for="FirstName" class="fd-error"></span>
+        </div>
+        <div class="fd-field">
+            <label class="fd-label" asp-for="LastName">Last name<span class="fd-req" aria-hidden="true">*</span></label>
+            <input asp-for="LastName" class="fd-input" autocomplete="family-name" />
+            <span asp-validation-for="LastName" class="fd-error"></span>
+        </div>
+    </div>
+
+    <div class="fd-field">
+        <label class="fd-label" asp-for="Email">Email<span class="fd-req" aria-hidden="true">*</span></label>
+        <input asp-for="Email" class="fd-input" autocomplete="email" placeholder="name@example.com" />
+        <span asp-validation-for="Email" class="fd-error"></span>
+    </div>
+
+    <div class="fd-field">
+        <label class="fd-label" asp-for="PhoneNumber">Phone number<span class="fd-req" aria-hidden="true">*</span></label>
+        <input asp-for="PhoneNumber" class="fd-input" type="tel" autocomplete="tel" placeholder="010 1234 5678" />
+        <span asp-validation-for="PhoneNumber" class="fd-error"></span>
+    </div>
+
+    <div class="fd-field">
+        <label class="fd-label" asp-for="Password">Password<span class="fd-req" aria-hidden="true">*</span></label>
+        <div class="fd-input-wrap">
+            <input asp-for="Password" class="fd-input" autocomplete="new-password" />
+            <partial name="_PasswordReveal" />
+        </div>
+        <span asp-validation-for="Password" class="fd-error"></span>
+        <span class="fd-help">At least 8 characters, with a number.</span>
+    </div>
+
+    <div class="fd-field">
+        <label class="fd-label" asp-for="ConfirmPassword">Confirm password<span class="fd-req" aria-hidden="true">*</span></label>
+        <div class="fd-input-wrap">
+            <input asp-for="ConfirmPassword" class="fd-input" autocomplete="new-password" />
+            <partial name="_PasswordReveal" />
+        </div>
+        <span asp-validation-for="ConfirmPassword" class="fd-error"></span>
+    </div>
+
+    <button class="fd-btn fd-btn--primary fd-btn--lg fd-btn--arrow fd-btn--block auth-submit" type="submit" style="margin-top:6px">
+        Create Account<span class="fd-btn__arrow"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+    </button>
+</form>
+
+<p class="auth-switch">Already have an account? <a asp-action="Login">Log in</a></p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

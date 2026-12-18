@@ -1,0 +1,19 @@
+@* Shows errors that belong to the whole form (not to one field), e.g. "wrong email or password".
+   Usage: <partial name="_FormErrors" model='"We couldn’t log you in"' /> *@
+@model string
+@{
+    var errors = ViewData.ModelState[string.Empty]?.Errors;
+}
+@if (errors is { Count: > 0 })
+{
+    <div class="fd-alert fd-alert--error" role="alert">
+        <svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V13M12 16.5v.01"></path></svg>
+        <div>
+            <strong>@Model</strong>
+            @foreach (var error in errors)
+            {
+                <span style="display:block">@error.ErrorMessage</span>
+            }
+        </div>
+    </div>
+}

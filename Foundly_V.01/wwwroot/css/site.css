@@ -1,31 +1,59 @@
-html {
-  font-size: 14px;
+/* Foundly — page styles on top of foundly.css (the design system: tokens + fd-* components). */
+
+body { margin: 0; background: var(--bg); }
+
+/* .fd-icon sets display, which would otherwise beat the hidden attribute */
+[hidden] { display: none !important; }
+
+/* ---------- Photo backgrounds from the design ---------- */
+.ph-hero { background: linear-gradient(90deg, rgba(24,33,31,.9) 0%, rgba(24,33,31,.66) 36%, rgba(24,33,31,.12) 72%), url(../img/hero.jpg) center 55%/cover; }
+.ph-hero-soft { background: linear-gradient(90deg, rgba(24,33,31,.9) 0%, rgba(24,33,31,.55) 60%, rgba(24,33,31,.35) 100%), url(../img/hero.jpg) center 45%/cover; }
+.ph-dusk { background: linear-gradient(180deg, rgba(24,33,31,.35), rgba(24,33,31,.9)), url(../img/dusk.jpg) center 40%/cover; }
+.ph-dusk-wide { background: linear-gradient(90deg, rgba(24,33,31,.92) 0%, rgba(24,33,31,.6) 50%, rgba(24,33,31,.15) 100%), url(../img/items/house-keys.jpg) center 55%/cover; }
+.ph-dark { color: #fff; }
+.ph-dark .fd-display, .ph-dark .fd-h1 { color: #fff; }
+.ph-dark .fd-accent-word { color: var(--accent); }
+.ph-dark .fd-lead { color: rgba(255,255,255,.86); }
+.ph-dark .fd-overline { color: rgba(255,255,255,.78); }
+
+/* ---------- ASP.NET validation → design styles ----------
+   The tag helpers / jQuery unobtrusive add .input-validation-error to a bad input
+   and switch the message span between .field-validation-valid and .field-validation-error. */
+.fd-error.field-validation-valid { display: none; }
+.fd-field:has(.input-validation-error) .fd-input,
+.fd-field:has(.input-validation-error) .fd-select,
+.fd-field:has(.input-validation-error) .fd-textarea { border-color: var(--danger); }
+.fd-field:has(.input-validation-error) .fd-input:focus { box-shadow: 0 0 0 4px var(--danger-tint); }
+.fd-error.field-validation-error::before {
+    content: ""; flex: none; width: 16px; height: 16px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5V13M12 16.5v.01'/%3E%3C/svg%3E") center/contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5V13M12 16.5v.01'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
+/* ---------- Auth pages (Login, Register, Forgot password, Access denied) ---------- */
+.auth-page { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; min-height: 100vh; background: var(--bg); }
+.auth-aside { flex: 1 1 460px; min-height: 520px; border-radius: var(--radius-xl); overflow: hidden; padding: 36px; display: flex; flex-direction: column; justify-content: space-between; color: var(--surface); }
+.auth-logo { height: 32px; display: block; }
+.auth-aside__body { display: flex; flex-direction: column; gap: 18px; max-width: 520px; }
+.auth-aside__title { margin: 0; font: 300 54px/56px var(--font-display); letter-spacing: -.03em; color: var(--surface); }
+.auth-aside__lead { margin: 0; font-size: 16px; line-height: 26px; color: rgba(255,255,255,.82); }
+.auth-proof { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-top: 10px; border-radius: var(--radius-lg); border: 1px solid rgba(255,255,255,.14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.auth-proof img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+.auth-proof div { display: flex; flex-direction: column; }
+.auth-proof b { font: 600 14px/20px var(--font-sans); }
+.auth-proof span { font-size: 12px; line-height: 18px; color: rgba(255,255,255,.75); }
+.auth-main { flex: 1 1 460px; display: flex; align-items: center; justify-content: center; padding: 40px clamp(16px, 4vw, 56px); }
+.auth-card { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 26px; }
+.auth-heading { display: flex; flex-direction: column; gap: 14px; }
+.auth-sub { margin: 0; color: var(--ink-muted); font-size: 15px; line-height: 24px; }
+.auth-form { display: flex; flex-direction: column; gap: 18px; }
+.auth-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.auth-submit { justify-content: space-between; padding-left: 28px; }
+.auth-switch { margin: 0; text-align: center; font-size: 14px; color: var(--ink-muted); }
+.auth-switch a { font-weight: 600; }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
-}
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+@media (max-width: 640px) {
+    .auth-aside { min-height: 280px; }
+    .auth-aside__title { font-size: 38px; line-height: 42px; }
+    .auth-proof { display: none; }
 }
