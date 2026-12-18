@@ -1,0 +1,99 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--brand:#174c4a;--brand-hover:#0f3634;--brand-tint:#dceae5;--bg:#f7f4ec;--surface:#ffffff;--surface-sage:#e6ebe1;--stone:#e9e3d7;--night:#18211f;--glass:#ffffff94;--glass-strong:#ffffffd1;--glass-line:#ffffffb3;--glass-dark:#18211fc7;--sage:#a9b8a1;--accent:#e58b5b;--accent-hover:#ec9d72;--accent-ink:#a84c22;--accent-tint:#fbe6d9;--highlight:#e3b45b;--highlight-tint:#f6e7c6;--highlight-ink:#7a5812;--ink:#263331;--ink-muted:#5f6964;--ink-subtle:#78827d;--line:#e4dfd3;--line-strong:#8c887c;--danger:#b3412e;--danger-hover:#963321;--danger-tint:#f8e1dc;--success:#174c4a;--focus:#174c4a;--shadow-sm:0 1px 2px rgba(23, 76, 74, 0.05), 0 2px 8px rgba(23, 76, 74, 0.04);--shadow-md:0 12px 32px rgba(38, 51, 49, 0.10);--shadow-glass:0 24px 64px rgba(38, 51, 49, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.6);--shadow-lg:0 32px 80px rgba(24, 33, 31, 0.28);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--space-24:96px;--radius-sm:10px;--radius-md:16px;--radius-lg:24px;--radius-xl:32px;--radius-pill:999px;--bp-sm:576px;--bp-md:768px;--bp-lg:992px;--bp-xl:1200px;--blur-glass:20px;--font-display:Outfit, "Plus Jakarta Sans", system-ui, sans-serif;--font-sans:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;--text-display:300 96px/92px var(--font-display);--text-h1:300 60px/62px var(--font-display);--text-h2:300 42px/48px var(--font-display);--text-stat:300 40px/44px var(--font-display);--text-h3:600 20px/28px var(--font-sans);--text-body-lg:400 17px/27px var(--font-sans);--text-body:400 15px/24px var(--font-sans);--text-small:500 13px/20px var(--font-sans);--text-label:500 14px/20px var(--font-sans);--text-caption:600 12px/16px var(--font-sans);--text-overline:600 11px/16px var(--font-sans);}}</style>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Foundly — Manage items</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./assets/71349bae3f8156851825b0c7ebf9ab59.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#f7f4ec}
+@media (max-width:640px){.fd-nav__actions .fd-btn--arrow{display:none}}
+a{color:#174c4a}a:hover{color:#0f3634}
+.ph-hero{background:linear-gradient(90deg,rgba(24,33,31,.9) 0%,rgba(24,33,31,.66) 36%,rgba(24,33,31,.12) 72%),url(./assets/4387205ced663fcacdcc2dc5519d36aa.jpg) center 55%/cover}
+.ph-hero-soft{background:linear-gradient(90deg,rgba(24,33,31,.9) 0%,rgba(24,33,31,.55) 60%,rgba(24,33,31,.35) 100%),url(./assets/4387205ced663fcacdcc2dc5519d36aa.jpg) center 45%/cover}
+.ph-dusk{background:linear-gradient(180deg,rgba(24,33,31,.35),rgba(24,33,31,.9)),url(./assets/ee727f638bee5cc7a01c09ffb67338fb.jpg) center 40%/cover}
+.ph-dusk-wide{background:linear-gradient(90deg,rgba(24,33,31,.92) 0%,rgba(24,33,31,.6) 50%,rgba(24,33,31,.15) 100%),url(./assets/53fd0ccc946d8fc5f3c7daf629aa1ba4.jpg) center 55%/cover}
+.ph-dark{color:#fff}.ph-dark .fd-display,.ph-dark .fd-h1{color:#fff}.ph-dark .fd-accent-word{color:var(--accent)}
+.ph-dark .fd-lead{color:rgba(255,255,255,.86)}.ph-dark .fd-overline{color:rgba(255,255,255,.78)}
+.ph-dark .fd-glass,.ph-dark .fd-glass h3,.ph-dark .fd-glass .fd-h3{color:var(--ink)}.ph-dark .fd-glass .fd-overline{color:var(--ink-subtle)}
+.ph-dark .fd-glass:not(.fd-glass--strong):not(.fd-nav):not(.fd-search){background:var(--glass-strong)}
+.ph-dark .fd-play{color:#fff}
+.ph-dark .fd-play span:first-child{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45)}
+</style>
+</helmet>
+<div class="fd-root" style="min-height:100vh;background:var(--bg)">
+<div style="background:var(--stone);min-height:100vh;padding:12px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:12px">
+<aside class="fd-side" aria-label="Admin" style="flex:0 0 248px;align-self:stretch;min-height:640px">
+  <div class="fd-side__brand"><a href="AdminDashboard.dc.html" aria-label="Foundly admin home"><img src="./assets/d5e17729fddc20d77ed5ad2093f4383d.svg" alt="Foundly" style="height:28px;display:block"></a></div>
+  <a href="AdminDashboard.dc.html"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg>Dashboard</a><a href="ManageItems.dc.html" aria-current="page"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path></svg>Manage Items</a><a href="AddItem.dc.html"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add New Item</a>
+  <div class="fd-side__label">Site</div>
+  <a href="UserHome.dc.html"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"></path></svg>View public site</a>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius-lg);background:rgba(255,255,255,.06)"><span class="fd-avatar" aria-hidden="true" style="width:38px;height:38px;border-color:rgba(255,255,255,.2)">SK</span><span style="display:flex;flex-direction:column;font-size:13px;line-height:18px"><b style="font-weight:600">Sara Kamal</b><span style="color:var(--sage)">Admin</span></span></div>
+    <a href="Main.dc.html"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15M10 16l4-4-4-4M14 12H4"></path></svg>Log out</a>
+  </div>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:22px clamp(12px,2vw,28px) 40px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-end">
+  <div style="display:flex;flex-direction:column;gap:12px"><p class="fd-overline">Admin <i></i> Items</p><h1 class="fd-h1">Manage <span class="fd-accent-word">items</span></h1><p style="margin:0;color:var(--ink-muted);font-size:15px">Create, update, mark as claimed, or remove found items. Click a status to change it.</p></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><a class="fd-btn fd-btn--primary fd-btn--arrow" href="AddItem.dc.html">Add New Item<span class="fd-btn__arrow"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></a></div>
+</div>
+<sc-if value="{{showToast}}" hint-placeholder-val="{{false}}"><div class="fd-alert fd-toast" role="status" style="align-self:flex-start"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12.3 2.8 2.7L16 9.5"></path></svg><span>{{toast}}</span></div></sc-if>
+<div class="fd-table-wrap" style="padding:0">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px">
+    <form class="fd-search fd-search--compact" role="search" style="flex:1 1 280px;max-width:380px" onSubmit="{{noSubmit}}"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg><label class="fd-sr" for="mq">Search items</label><input id="mq" type="search" placeholder="Search by name or reference" value="{{query}}" onChange="{{setQuery}}"></form>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <label class="fd-sr" for="mc">Category</label><select id="mc" class="fd-select" style="width:200px;border-radius:var(--radius-pill);min-height:46px" value="{{cat}}" onChange="{{setCat}}"><option>All categories</option><option>Electronics</option><option>IDs &amp; Documents</option><option>Bags &amp; Wallets</option><option>Keys</option></select>
+      <label class="fd-sr" for="ms">Status</label><select id="ms" class="fd-select" style="width:160px;border-radius:var(--radius-pill);min-height:46px" value="{{status}}" onChange="{{setStatus}}"><option>All statuses</option><option>Available</option><option>Claimed</option></select>
+    </div>
+  </div>
+  <table class="fd-table"><thead><tr><th>Image</th><th>Item name</th><th>Category</th><th>Location</th><th>Date found</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+  <tbody><sc-for list="{{rows}}" as="row" hint-placeholder-count="6"><tr><td><img class="fd-table__thumb" src="{{row.src}}" alt=""></td><td><span class="fd-table__name">{{row.name}}</span><span class="fd-table__sub">#FND-0{{row.id}}</span></td><td>{{row.cat}}</td><td>{{row.loc}}</td><td style="white-space:nowrap">{{row.date}}</td>
+<td><button type="button" class="{{row.badgeClass}}" onClick="{{row.toggle}}" title="Click to change status" style="border:0;cursor:pointer">{{row.status}}</button></td>
+<td><div class="fd-table__actions"><a class="fd-btn fd-btn--icon" href="ItemDetails.dc.html" aria-label="View {{row.name}}"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></a><a class="fd-btn fd-btn--icon" href="EditItem.dc.html" aria-label="Edit {{row.name}}"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"></path></svg></a><button type="button" class="fd-btn fd-btn--icon is-danger" aria-label="Delete {{row.name}}" onClick="{{row.askDelete}}"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"></path></svg></button></div></td></tr></sc-for></tbody></table>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-muted)"><span>Showing {{count}} of 248 items</span><div style="display:flex;gap:8px"><button class="fd-btn fd-btn--icon fd-btn--sm" aria-label="Previous page"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button><button class="fd-btn fd-btn--icon fd-btn--sm fd-btn--primary" aria-label="Next page"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></div></div>
+</div>
+<sc-if value="{{showModal}}" hint-placeholder-val="{{false}}">
+  <div class="fd-backdrop" onClick="{{cancel}}">
+    <div class="fd-modal" role="alertdialog" aria-modal="true" aria-labelledby="dt" aria-describedby="dd" onClick="{{stop}}">
+      <div class="fd-modal__icon"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"></path></svg></div>
+      <h2 class="fd-modal__title" id="dt">Delete this item?</h2>
+      <p class="fd-modal__text" id="dd">It will be removed from Foundly for everyone. This can’t be undone.</p>
+      <div class="fd-modal__item"><img class="fd-table__thumb" src="{{pending.src}}" alt="">{{pending.name}}<span style="margin-left:auto;color:var(--ink-muted);font-weight:500">#FND-0{{pending.id}}</span></div>
+      <div class="fd-modal__actions"><button class="fd-btn fd-btn--secondary" type="button" onClick="{{cancel}}">Cancel</button><button class="fd-btn fd-btn--danger" type="button" onClick="{{confirm}}">Confirm Delete</button></div>
+    </div>
+  </div>
+</sc-if>
+</main></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dialogOpen":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { items: [{"id": "142", "name": "Black leather wallet", "cat": "Bags & Wallets", "loc": "Assiut Railway Station", "date": "13 Dec 2026", "src": "./assets/f78c3881ba5624200891d5d1b8cf80ae.jpg", "claimed": false}, {"id": "141", "name": "Black smartphone, no case", "cat": "Electronics", "loc": "Assiut University", "date": "14 Dec 2026", "src": "./assets/c6f580e5db884bb7ef2f27d93a9f4969.jpg", "claimed": false}, {"id": "139", "name": "Grey canvas backpack", "cat": "Bags & Wallets", "loc": "Assiut University", "date": "12 Dec 2026", "src": "./assets/c578649f0e3e70131be9b41964c07dd9.jpg", "claimed": false}, {"id": "137", "name": "Set of four house keys", "cat": "Keys", "loc": "Al-Mahatta Square", "date": "11 Dec 2026", "src": "./assets/53fd0ccc946d8fc5f3c7daf629aa1ba4.jpg", "claimed": true}, {"id": "136", "name": "Tan leather wallet", "cat": "Bags & Wallets", "loc": "Downtown Assiut", "date": "10 Dec 2026", "src": "./assets/b8e2019bfc5f705b12e5e8c31f5f9e19.jpg", "claimed": false}, {"id": "133", "name": "Brown leather headphones", "cat": "Electronics", "loc": "Al-Walidiya", "date": "8 Dec 2026", "src": "./assets/68978046ddb99b284b54378cb3bd11bd.jpg", "claimed": false}, {"id": "135", "name": "Passport, burgundy cover", "cat": "IDs & Documents", "loc": "Assiut University Hospital", "date": "9 Dec 2026", "src": "./assets/8924e3a3a0e493a7d1a4bf616d0d9aac.jpg", "claimed": false}], query: '', cat: 'All categories', status: 'All statuses', pendingId: (this.props.dialogOpen ?? true) ? '142' : null, toast: '' }; }
+  renderVals() {
+    const s = this.state, q = s.query.trim().toLowerCase();
+    const rows = s.items.filter((it) => (!q || (it.name + ' ' + it.id).toLowerCase().includes(q)) &&
+      (s.cat === 'All categories' || it.cat === s.cat) && (s.status === 'All statuses' || (s.status === 'Claimed') === it.claimed))
+      .map((it) => ({ ...it, status: it.claimed ? 'Claimed' : 'Available',
+        badgeClass: it.claimed ? 'fd-badge fd-badge--claimed' : 'fd-badge fd-badge--available',
+        toggle: () => this.setState({ items: s.items.map((x) => x.id === it.id ? { ...x, claimed: !x.claimed } : x), toast: 'Status of “' + it.name + '” changed to ' + (it.claimed ? 'Available' : 'Claimed') + '.' }),
+        askDelete: () => this.setState({ pendingId: it.id }) }));
+    const pending = s.items.find((x) => x.id === s.pendingId) || { name: '', id: '', src: '' };
+    return { rows, count: rows.length, query: s.query, cat: s.cat, status: s.status,
+      showModal: !!s.pendingId, pending, toast: s.toast, showToast: !!s.toast,
+      setQuery: (e) => this.setState({ query: e.target.value }), setCat: (e) => this.setState({ cat: e.target.value }), setStatus: (e) => this.setState({ status: e.target.value }),
+      noSubmit: (e) => e.preventDefault(), stop: (e) => e.stopPropagation(),
+      cancel: () => this.setState({ pendingId: null }),
+      confirm: () => this.setState({ items: s.items.filter((x) => x.id !== s.pendingId), pendingId: null, toast: '“' + pending.name + '” was deleted.' }) };
+  }
+}
+</script>
+</body>
+</html>

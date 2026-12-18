@@ -1,0 +1,98 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--brand:#174c4a;--brand-hover:#0f3634;--brand-tint:#dceae5;--bg:#f7f4ec;--surface:#ffffff;--surface-sage:#e6ebe1;--stone:#e9e3d7;--night:#18211f;--glass:#ffffff94;--glass-strong:#ffffffd1;--glass-line:#ffffffb3;--glass-dark:#18211fc7;--sage:#a9b8a1;--accent:#e58b5b;--accent-hover:#ec9d72;--accent-ink:#a84c22;--accent-tint:#fbe6d9;--highlight:#e3b45b;--highlight-tint:#f6e7c6;--highlight-ink:#7a5812;--ink:#263331;--ink-muted:#5f6964;--ink-subtle:#78827d;--line:#e4dfd3;--line-strong:#8c887c;--danger:#b3412e;--danger-hover:#963321;--danger-tint:#f8e1dc;--success:#174c4a;--focus:#174c4a;--shadow-sm:0 1px 2px rgba(23, 76, 74, 0.05), 0 2px 8px rgba(23, 76, 74, 0.04);--shadow-md:0 12px 32px rgba(38, 51, 49, 0.10);--shadow-glass:0 24px 64px rgba(38, 51, 49, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.6);--shadow-lg:0 32px 80px rgba(24, 33, 31, 0.28);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--space-24:96px;--radius-sm:10px;--radius-md:16px;--radius-lg:24px;--radius-xl:32px;--radius-pill:999px;--bp-sm:576px;--bp-md:768px;--bp-lg:992px;--bp-xl:1200px;--blur-glass:20px;--font-display:Outfit, "Plus Jakarta Sans", system-ui, sans-serif;--font-sans:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;--text-display:300 96px/92px var(--font-display);--text-h1:300 60px/62px var(--font-display);--text-h2:300 42px/48px var(--font-display);--text-stat:300 40px/44px var(--font-display);--text-h3:600 20px/28px var(--font-sans);--text-body-lg:400 17px/27px var(--font-sans);--text-body:400 15px/24px var(--font-sans);--text-small:500 13px/20px var(--font-sans);--text-label:500 14px/20px var(--font-sans);--text-caption:600 12px/16px var(--font-sans);--text-overline:600 11px/16px var(--font-sans);}}</style>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Foundly — Add new item</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./assets/71349bae3f8156851825b0c7ebf9ab59.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#f7f4ec}
+@media (max-width:640px){.fd-nav__actions .fd-btn--arrow{display:none}}
+a{color:#174c4a}a:hover{color:#0f3634}
+.ph-hero{background:linear-gradient(90deg,rgba(24,33,31,.9) 0%,rgba(24,33,31,.66) 36%,rgba(24,33,31,.12) 72%),url(./assets/4387205ced663fcacdcc2dc5519d36aa.jpg) center 55%/cover}
+.ph-hero-soft{background:linear-gradient(90deg,rgba(24,33,31,.9) 0%,rgba(24,33,31,.55) 60%,rgba(24,33,31,.35) 100%),url(./assets/4387205ced663fcacdcc2dc5519d36aa.jpg) center 45%/cover}
+.ph-dusk{background:linear-gradient(180deg,rgba(24,33,31,.35),rgba(24,33,31,.9)),url(./assets/ee727f638bee5cc7a01c09ffb67338fb.jpg) center 40%/cover}
+.ph-dusk-wide{background:linear-gradient(90deg,rgba(24,33,31,.92) 0%,rgba(24,33,31,.6) 50%,rgba(24,33,31,.15) 100%),url(./assets/53fd0ccc946d8fc5f3c7daf629aa1ba4.jpg) center 55%/cover}
+.ph-dark{color:#fff}.ph-dark .fd-display,.ph-dark .fd-h1{color:#fff}.ph-dark .fd-accent-word{color:var(--accent)}
+.ph-dark .fd-lead{color:rgba(255,255,255,.86)}.ph-dark .fd-overline{color:rgba(255,255,255,.78)}
+.ph-dark .fd-glass,.ph-dark .fd-glass h3,.ph-dark .fd-glass .fd-h3{color:var(--ink)}.ph-dark .fd-glass .fd-overline{color:var(--ink-subtle)}
+.ph-dark .fd-glass:not(.fd-glass--strong):not(.fd-nav):not(.fd-search){background:var(--glass-strong)}
+.ph-dark .fd-play{color:#fff}
+.ph-dark .fd-play span:first-child{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45)}
+</style>
+</helmet>
+<div class="fd-root" style="min-height:100vh;background:var(--bg)">
+<div style="background:var(--stone);min-height:100vh;padding:12px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:12px">
+<aside class="fd-side" aria-label="Admin" style="flex:0 0 248px;align-self:stretch;min-height:640px">
+  <div class="fd-side__brand"><a href="AdminDashboard.dc.html" aria-label="Foundly admin home"><img src="./assets/d5e17729fddc20d77ed5ad2093f4383d.svg" alt="Foundly" style="height:28px;display:block"></a></div>
+  <a href="AdminDashboard.dc.html"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg>Dashboard</a><a href="ManageItems.dc.html"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path></svg>Manage Items</a><a href="AddItem.dc.html" aria-current="page"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add New Item</a>
+  <div class="fd-side__label">Site</div>
+  <a href="UserHome.dc.html"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z"></path></svg>View public site</a>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius-lg);background:rgba(255,255,255,.06)"><span class="fd-avatar" aria-hidden="true" style="width:38px;height:38px;border-color:rgba(255,255,255,.2)">SK</span><span style="display:flex;flex-direction:column;font-size:13px;line-height:18px"><b style="font-weight:600">Sara Kamal</b><span style="color:var(--sage)">Admin</span></span></div>
+    <a href="Main.dc.html"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15M10 16l4-4-4-4M14 12H4"></path></svg>Log out</a>
+  </div>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:22px clamp(12px,2vw,28px) 40px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-end">
+  <div style="display:flex;flex-direction:column;gap:12px"><p class="fd-overline">Admin <i></i> Items <i></i> New</p><h1 class="fd-h1">Add a new <span class="fd-accent-word">item</span></h1><p style="margin:0;color:var(--ink-muted);font-size:15px">Fields marked * are required. The item goes live as soon as you save.</p></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><a class="fd-btn fd-btn--secondary fd-btn--sm" href="ManageItems.dc.html"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Back to Manage Items</a></div>
+</div><div class="fd-alert fd-alert--error" role="alert"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V13M12 16.5v.01"></path></svg><div><strong>3 fields need your attention</strong>Fix the highlighted fields below, then save again.</div></div>
+<form style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start" novalidate="">
+  <section style="flex:1.5 1 480px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);padding:28px;display:flex;flex-direction:column;gap:20px">
+    <h2 style="margin:0;font:300 26px/32px var(--font-display);letter-spacing:-.02em">Item details</h2>
+    <div class="fd-field"><label class="fd-label" for="nm">Item name<span class="fd-req" aria-hidden="true">*</span></label><input id="nm" class="fd-input" type="text" value="Black smartphone, no case" placeholder=""><span class="fd-help">What someone would recognise: colour, brand, a detail.</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px"><div class="fd-field"><label class="fd-label" for="ct">Category<span class="fd-req" aria-hidden="true">*</span></label><select id="ct" class="fd-select"><option value="">Choose…</option><option selected="">Electronics</option><option>Personal Belongings</option><option>IDs &amp; Documents</option><option>Bags &amp; Wallets</option><option>Keys</option><option>Accessories</option><option>Other</option></select></div><div class="fd-field fd-field--invalid"><label class="fd-label" for="lc">Location in Assiut<span class="fd-req" aria-hidden="true">*</span></label><select id="lc" class="fd-select" aria-invalid="true"><option value="" selected="">Choose a location</option><option>Assiut University</option><option>Assiut Railway Station</option><option>Downtown Assiut</option><option>Al-Mahatta Square</option><option>Assiut University Hospital</option><option>Al-Walidiya</option><option>Public park</option><option>Shopping area</option></select><span class="fd-error"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V13M12 16.5v.01"></path></svg>Choose where in Assiut the item was found</span></div></div>
+    <div class="fd-field fd-field--invalid"><label class="fd-label" for="ds">Description<span class="fd-req" aria-hidden="true">*</span></label><textarea id="ds" class="fd-textarea" placeholder="Where exactly was it found, what does it look like, what's inside?"></textarea><span class="fd-error"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V13M12 16.5v.01"></path></svg>Add a short description so the owner can recognise it</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;align-items:start"><div class="fd-field"><label class="fd-label" for="dt">Date found<span class="fd-req" aria-hidden="true">*</span></label><input id="dt" class="fd-input" type="date" value="2026-12-17" placeholder=""></div>
+      <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><legend class="fd-label" style="margin-bottom:8px">Status<span class="fd-req" aria-hidden="true">*</span></legend>
+        <div class="fd-segment"><label><input type="radio" name="st" checked=""><span><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12.3 2.8 2.7L16 9.5"></path></svg>Available</span></label><label><input type="radio" name="st"><span><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5V4.5h8l9 9-8 8Z"></path><circle cx="8" cy="9" r="1.5"></circle></svg>Claimed</span></label></div></fieldset>
+    </div>
+  </section>
+  <section style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:16px">
+    <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);padding:24px;display:flex;flex-direction:column;gap:14px">
+      <h2 style="margin:0;font:300 26px/32px var(--font-display);letter-spacing:-.02em">Photo</h2>
+      <label class="fd-upload" style="min-height:300px"><span class="fd-upload__icon"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"></rect><circle cx="9" cy="9" r="1.8"></circle><path d="m20.5 15-4.5-4.5L6 20.5"></path></svg></span><span><strong>Upload a photo</strong> or drag it here</span><span class="fd-help">JPG, PNG or WebP · up to 5 MB · 4:3 works best</span><input type="file" accept="image/*" class="fd-sr"></label>
+      <p class="fd-help" style="margin:0">Optional. Without a photo the item shows its category illustration. Blur any names or ID numbers before uploading.</p>
+    </div>
+    
+  </section>
+
+  <section style="flex:1 1 100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);padding:28px;display:flex;flex-direction:column;gap:20px" aria-labelledby="cr-h">
+    <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start">
+      <div style="display:flex;flex-direction:column;gap:6px;max-width:620px"><h2 id="cr-h" style="margin:0;font:300 26px/32px var(--font-display);letter-spacing:-.02em">Contact &amp; retrieval</h2>
+        <p class="fd-help" style="margin:0;font-size:13px">Who is holding <b style="color:var(--ink)">this item</b> and how the owner gets it back. These details are saved with this item only; changing them won’t affect other items.</p></div>
+      <div class="fd-field" style="min-width:280px"><label class="fd-label" for="so">Fill from a saved office</label><select id="so" class="fd-select"><option>Assiut University Security Office</option><option>Railway Station Information Office</option><option>Assiut University Security Office</option><option>Assiut University Hospital Reception</option><option>Al-Walidiya Police Point</option><option>Foundly Downtown Desk</option><option>Start blank</option></select><span class="fd-help">Copies the details below. You can still edit them for this item.</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;align-items:start">
+      <div class="fd-field"><label class="fd-label" for="on">Responsible organization / office name<span class="fd-req" aria-hidden="true">*</span></label><input id="on" class="fd-input" type="text" value="Assiut University Security Office" placeholder=""><span class="fd-help">The place that physically holds the item.</span></div>
+      <div class="fd-field"><label class="fd-label" for="pn">Contact person <span style="font-weight:400;color:var(--ink-muted)">(optional)</span></label><input id="pn" class="fd-input" type="text" value="" placeholder="Name and role, e.g. duty supervisor"></div>
+      <div class="fd-field fd-field--invalid"><label class="fd-label" for="cp">Contact phone number<span class="fd-req" aria-hidden="true">*</span></label><input id="cp" class="fd-input" type="tel" value="088 12" placeholder="088 000 0000" aria-invalid="true"><span class="fd-error"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V13M12 16.5v.01"></path></svg>Enter a full phone number with the area code, like 088 000 0141</span></div>
+      <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><legend class="fd-label" style="margin-bottom:8px">Available contact methods<span class="fd-req" aria-hidden="true">*</span></legend>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><label class="fd-check" style="padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface)"><input type="checkbox" checked=""> <svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"></rect><path d="M11 17.5h2"></path></svg>Phone call</label><label class="fd-check" style="padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface)"><input type="checkbox" checked=""> <svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5h16M6 20.5V5.5l7-2v17M13 8h5v12.5M9 8.5h1M9 12h1M9 15.5h1M16 11.5h0M16 15h0"></path></svg>In person</label><label class="fd-check" style="padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface)"><input type="checkbox"> WhatsApp</label></div><span class="fd-help">Choose at least one.</span></fieldset>
+    </div>
+    <div class="fd-field"><label class="fd-label" for="rl">Retrieval location (full address)<span class="fd-req" aria-hidden="true">*</span></label><input id="rl" class="fd-input" type="text" value="Assiut University – main gate security office, University St, Assiut" placeholder=""><span class="fd-help">Building, room or desk, street and area, so visitors can find it.</span></div>
+    <div class="fd-field"><label class="fd-label" for="ri">Retrieval instructions<span class="fd-req" aria-hidden="true">*</span></label><textarea id="ri" class="fd-textarea" style="min-height:96px">Please contact the responsible office before visiting. Proof of ownership may be required. Bring a photo ID and quote the item reference at the desk.</textarea><span class="fd-help">Shown as steps on the item page. Say what to bring and whether to call first.</span></div>
+  </section>
+  <div style="flex:1 1 100%;display:flex;justify-content:flex-end;gap:10px;padding:16px 20px;background:var(--glass-strong);border:1px solid var(--glass-line);border-radius:var(--radius-pill)">
+    <a class="fd-btn fd-btn--ghost" href="ManageItems.dc.html">Cancel</a>
+    <button class="fd-btn fd-btn--brand fd-btn--arrow" type="submit">Save Item<span class="fd-btn__arrow" style="color:var(--brand)"><svg class="fd-icon fd-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"></path></svg></span></button>
+  </div>
+</form>
+</main></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1830}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

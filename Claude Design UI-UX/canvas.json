@@ -1,0 +1,140 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 3790,
+      "title": "Home (public)",
+      "expand": "fill"
+    },
+    {
+      "file": "Browse.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 2740,
+      "title": "Browse items",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ItemDetails.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 2860,
+      "title": "Item details",
+      "expand": "fill"
+    },
+    {
+      "file": "Login.dc.html",
+      "x": 0,
+      "y": 4210,
+      "w": 1440,
+      "h": 1000,
+      "title": "Login",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Register.dc.html",
+      "x": 1520,
+      "y": 4210,
+      "w": 1440,
+      "h": 1150,
+      "title": "Register",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ForgotPassword.dc.html",
+      "x": 3040,
+      "y": 4210,
+      "w": 1440,
+      "h": 1000,
+      "title": "Forgot password",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "UserHome.dc.html",
+      "x": 4560,
+      "y": 4210,
+      "w": 1440,
+      "h": 2290,
+      "title": "User homepage",
+      "expand": "fill"
+    },
+    {
+      "file": "AdminDashboard.dc.html",
+      "x": 0,
+      "y": 7330,
+      "w": 1440,
+      "h": 1150,
+      "title": "Admin dashboard",
+      "expand": "fill"
+    },
+    {
+      "file": "ManageItems.dc.html",
+      "x": 1520,
+      "y": 7330,
+      "w": 1440,
+      "h": 1150,
+      "title": "Manage items + delete dialog",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AddItem.dc.html",
+      "x": 3040,
+      "y": 7330,
+      "w": 1440,
+      "h": 1830,
+      "title": "Add new item",
+      "expand": "fill"
+    },
+    {
+      "file": "EditItem.dc.html",
+      "x": 4560,
+      "y": 7330,
+      "w": 1440,
+      "h": 1740,
+      "title": "Edit item",
+      "expand": "fill"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "row0",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 5980,
+      "text": "Public site",
+      "kind": "title1"
+    },
+    {
+      "id": "row1",
+      "x": 0,
+      "y": 3910,
+      "w": 240,
+      "maxW": 5980,
+      "text": "Account & signed-in user",
+      "kind": "title1"
+    },
+    {
+      "id": "row2",
+      "x": 0,
+      "y": 7030,
+      "w": 240,
+      "maxW": 5980,
+      "text": "Admin",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

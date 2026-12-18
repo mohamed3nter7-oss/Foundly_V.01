@@ -1,0 +1,378 @@
+# Foundly — Architecture & Implementation Guide
+
+Foundly is a lost-and-found website for Assiut. Admins post the items that were handed in, and anyone can browse and search them, so they no longer get lost in Facebook groups.
+
+**Stack:** ASP.NET Core MVC (.NET 10) · Entity Framework Core (SQL Server LocalDB) · ASP.NET Core Identity · Foundly design CSS (from Claude Design) · vanilla JavaScript.
+
+**Design rule:** keep it simple. We use one project, no repository layer and no API project. Controllers talk to `AppDbContext` directly.
+
+---
+
+## 1. Requirements checklist (from the course PDF)
+
+| Requirement | How Foundly meets it |
+|---|---|
+| ASP.NET Core **MVC** | Controllers + Views (the current Razor Pages template must be converted, see §8 step 1) |
+| Login / Register with Identity | `AccountController` uses `UserManager` / `SignInManager` |
+| Roles Admin & User | Seeded at startup; every new registration gets **User** |
+| Seed one Admin | `DbSeeder` creates the admin from `appsettings` |
+| `[Authorize]`, `[Authorize(Roles="Admin")]`, `User.IsInRole("Admin")` | Used in `AdminController`, `HomeController`, and `_Layout` navigation |
+| Role-tailored homepage | `/` shows the public landing page, the **User homepage**, or redirects an Admin to the **Admin dashboard** |
+| Full CRUD for Admin | `AdminController`: Create, Read, Update, Delete for `FoundItem` |
+| User can only view | `ItemsController` is read-only |
+| Consistent CSS | One `site.css` built from `Claude Design UI-UX/ds/foundly/tokens.json` |
+| ≥ 2 JS features | (1) Form validation (2) Live search without reload (3) AJAX delete & status toggle (4) Image preview |
+
+---
+
+## 2. Architecture
+
+A classic layered MVC monolith:
+
+```mermaid
+flowchart LR
+    B[Browser<br/>Razor views + site.js] -->|HTTP / fetch| C[Controllers]
+    C --> VM[ViewModels]
+    C --> D[(AppDbContext<br/>EF Core)]
+    C --> I[Identity<br/>UserManager / SignInManager]
+    C --> S[ImageStorage<br/>saves photos to wwwroot/uploads]
+    D --> DB[(SQL Server LocalDB)]
+    I --> D
+```
+
+| Layer | Responsibility |
+|---|---|
+| **Views** (`Views/`) | Razor HTML that matches the Claude Design pages. No business logic. |
+| **Controllers** (`Controllers/`) | Handle requests, check roles, query `AppDbContext` and return views or JSON. |
+| **ViewModels** (`ViewModels/`) | Form and page shapes (validation attributes live here). |
+| **Models** (`Models/`) | EF Core entities = database tables. |
+| **Data** (`Data/`) | `AppDbContext`, migrations and the seeder. |
+| **Services** (`Services/`) | Only `ImageStorage`, because file handling is shared by Create, Edit and Delete. |
+
+### Folder structure
+
+```
+Foundly_V.01/
+├── Controllers/
+│   ├── HomeController.cs        // landing page / user home / admin redirect
+│   ├── ItemsController.cs       // Browse, Search (partial), Details: read-only
+│   ├── AccountController.cs     // Register, Login, Logout, AccessDenied, ForgotPassword
+│   └── AdminController.cs       // [Authorize(Roles="Admin")] dashboard + CRUD
+├── Data/
+│   ├── AppDbContext.cs
+│   ├── DbSeeder.cs              // roles + admin account
+│   └── Migrations/
+├── Models/
+│   ├── ApplicationUser.cs
+│   ├── FoundItem.cs
+│   ├── Category.cs
+│   ├── ItemStatus.cs            // enum
+│   └── Roles.cs                 // const strings "Admin", "User"
+├── ViewModels/
+│   ├── LoginViewModel.cs
+│   ├── RegisterViewModel.cs
+│   ├── ItemFormViewModel.cs     // Create + Edit (includes IFormFile Photo)
+│   ├── BrowseViewModel.cs       // filters + results
+│   ├── DashboardViewModel.cs
+│   └── UserHomeViewModel.cs
+├── Services/
+│   └── ImageStorage.cs
+├── Helpers/
+│   └── Locations.cs             // fixed list of Assiut locations for dropdowns
+├── Views/
+│   ├── Shared/ _Layout.cshtml, _AdminLayout.cshtml, _ItemCard.cshtml, _ItemGrid.cshtml, _ValidationScriptsPartial.cshtml
+│   ├── Home/   Index.cshtml (public), UserHome.cshtml
+│   ├── Items/  Index.cshtml (Browse), Details.cshtml
+│   ├── Account/ Login, Register, ForgotPassword, AccessDenied
+│   └── Admin/  Index (Dashboard), Items (Manage), Create, Edit, _ItemForm.cshtml
+├── wwwroot/
+│   ├── css/site.css             // design tokens → CSS variables
+│   ├── js/site.js               // live search, delete, toggle, preview
+│   ├── img/                     // design assets + placeholder
+│   └── uploads/                 // item photos (git-ignored)
+├── appsettings.json
+└── Program.cs
+```
+
+---
+
+## 3. Data model
+
+```mermaid
+erDiagram
+    CATEGORY ||--o{ FOUND_ITEM : has
+    CATEGORY { int Id PK  string Name }
+    FOUND_ITEM {
+        int Id PK
+        string Name
+        string Description
+        int CategoryId FK
+        string Location
+        date DateFound
+        string ImagePath "nullable"
+        int Status "0 Available, 1 Claimed"
+        datetime CreatedAt
+        string OfficeName
+        string ContactPerson "nullable"
+        string ContactPhone
+        string RetrievalAddress
+        string OfficeHours "nullable"
+        bool ByPhone
+        bool InPerson
+        bool ByWhatsApp
+    }
+    ASPNET_USERS { string Id PK  string Email  string FirstName  string LastName  string PhoneNumber }
+```
+
+Identity adds its own tables (`AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, ...). We don't link users to items, so nothing beyond the PDF is needed.
+
+```csharp
+// Models/FoundItem.cs
+public class FoundItem
+{
+    public int Id { get; set; }
+    [Required, StringLength(100)] public string Name { get; set; } = "";
+    [Required, StringLength(1000)] public string Description { get; set; } = "";
+    public int CategoryId { get; set; }
+    public Category? Category { get; set; }
+    [Required, StringLength(100)] public string Location { get; set; } = "";
+    public DateOnly DateFound { get; set; }
+    public string? ImagePath { get; set; }              // "/uploads/xxxx.jpg" or null → placeholder
+    public ItemStatus Status { get; set; } = ItemStatus.Available;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    // Contact & retrieval (shown on the Details page)
+    [Required, StringLength(150)] public string OfficeName { get; set; } = "";
+    [StringLength(100)] public string? ContactPerson { get; set; }
+    [Required, Phone] public string ContactPhone { get; set; } = "";
+    [Required, StringLength(300)] public string RetrievalAddress { get; set; } = "";
+    [StringLength(150)] public string? OfficeHours { get; set; }
+    public bool ByPhone { get; set; }
+    public bool InPerson { get; set; }
+    public bool ByWhatsApp { get; set; }
+
+    public string Reference => $"FND-{Id:D4}";          // not mapped (read-only, computed)
+}
+
+public enum ItemStatus { Available = 0, Claimed = 1 }
+
+public class Category
+{
+    public int Id { get; set; }
+    [Required, StringLength(50)] public string Name { get; set; } = "";
+    public List<FoundItem> Items { get; set; } = new();
+}
+
+public class ApplicationUser : IdentityUser
+{
+    [Required, StringLength(50)] public string FirstName { get; set; } = "";
+    [Required, StringLength(50)] public string LastName { get; set; } = "";
+}
+
+public static class Roles { public const string Admin = "Admin"; public const string User = "User"; }
+```
+
+**Seeded categories** (from the design): Electronics, Personal Belongings, IDs & Documents, Bags & Wallets, Keys, Accessories, Other.
+**Locations** are a fixed string list in `Helpers/Locations.cs`: Assiut University, Assiut Railway Station, Downtown Assiut, Al-Mahatta Square, Assiut University Hospital, Al-Walidiya, Public park, Shopping area.
+
+```csharp
+// Data/AppDbContext.cs
+public class AppDbContext(DbContextOptions<AppDbContext> options)
+    : IdentityDbContext<ApplicationUser>(options)
+{
+    public DbSet<FoundItem> FoundItems => Set<FoundItem>();
+    public DbSet<Category> Categories => Set<Category>();
+
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        base.OnModelCreating(b);                        // required for Identity tables
+        b.Entity<FoundItem>().Ignore(i => i.Reference);
+        b.Entity<FoundItem>().HasOne(i => i.Category).WithMany(c => c.Items)
+            .OnDelete(DeleteBehavior.Restrict);
+        b.Entity<Category>().HasData(
+            new Category { Id = 1, Name = "Electronics" },
+            new Category { Id = 2, Name = "Personal Belongings" },
+            new Category { Id = 3, Name = "IDs & Documents" },
+            new Category { Id = 4, Name = "Bags & Wallets" },
+            new Category { Id = 5, Name = "Keys" },
+            new Category { Id = 6, Name = "Accessories" },
+            new Category { Id = 7, Name = "Other" });
+    }
+}
+```
+
+---
+
+## 4. Pages, routes and access
+
+Each design file in `Claude Design UI-UX/` maps to one action and one view.
+
+| Design file | URL | Controller.Action | Access |
+|---|---|---|---|
+| `Main.dc.html` | `/` | `Home.Index` (not signed in) | Public |
+| `UserHome.dc.html` | `/` | `Home.Index` → `UserHome` view | `[Authorize]`, role User |
+| `AdminDashboard.dc.html` | `/Admin` | `Admin.Index` | `[Authorize(Roles="Admin")]` |
+| `Browse.dc.html` | `/Items?q=&categoryId=&location=&status=&sort=` | `Items.Index` | Public |
+| *(partial for live search)* | `/Items/Search?...` | `Items.Search` → `_ItemGrid` | Public |
+| `ItemDetails.dc.html` | `/Items/Details/5` | `Items.Details` | Public; **contact & retrieval block only when signed in** |
+| `Login.dc.html` | `/Account/Login` | `Account.Login` GET/POST | Anonymous |
+| `Register.dc.html` | `/Account/Register` | `Account.Register` GET/POST | Anonymous |
+| `ForgotPassword.dc.html` | `/Account/ForgotPassword` | `Account.ForgotPassword` | Anonymous (see §7) |
+| — | `/Account/Logout` | `Account.Logout` POST | `[Authorize]` |
+| `ManageItems.dc.html` | `/Admin/Items` | `Admin.Items` | Admin |
+| `AddItem.dc.html` | `/Admin/Create` | `Admin.Create` GET/POST | Admin |
+| `EditItem.dc.html` | `/Admin/Edit/5` | `Admin.Edit` GET/POST | Admin |
+| delete dialog | `/Admin/Delete/5` | `Admin.Delete` POST → JSON | Admin |
+| status badge click | `/Admin/ToggleStatus/5` | `Admin.ToggleStatus` POST → JSON | Admin |
+
+**Role-tailored homepage** (`HomeController.Index`):
+
+```csharp
+public IActionResult Index()
+{
+    if (User.IsInRole(Roles.Admin)) return RedirectToAction("Index", "Admin");
+    if (User.Identity?.IsAuthenticated == true) return View("UserHome", BuildUserHome());
+    return View();                                       // public landing page
+}
+```
+
+**Why can anonymous visitors browse?** The design puts Browse and Details in the public site, and someone who lost a wallet should find it fast. Showing the holder's **contact & retrieval details only to signed-in users** gives the User role a real purpose. In `Details.cshtml`, wrap them in `@if (User.Identity!.IsAuthenticated)`. If your instructor wants every page protected, put `[Authorize]` on `ItemsController`; nothing else changes.
+
+**Navigation** in `_Layout.cshtml` uses `User.IsInRole("Admin")` to show the *Dashboard* link, and `SignInManager.IsSignedIn(User)` to swap *Login / Create Account* for the user's avatar and *Log out*.
+
+---
+
+## 5. Key flows
+
+### Register → User role
+1. `RegisterViewModel` validates FirstName, LastName, Email, Phone (`^01[0-9]{9}$`), Password (≥ 8 chars with a digit) and ConfirmPassword (`[Compare]`).
+2. `userManager.CreateAsync(user, password)` with `UserName = Email`.
+3. `userManager.AddToRoleAsync(user, Roles.User)`, the default role for everyone.
+4. `signInManager.SignInAsync(user, isPersistent: false)` → redirect to `/`.
+
+### Login / Logout
+`signInManager.PasswordSignInAsync(email, password, rememberMe, lockoutOnFailure: true)` handles login. Logout is a POST with an anti-forgery token.
+
+### Admin seeding (`Data/DbSeeder.cs`, runs once at startup)
+
+```csharp
+public static async Task SeedAsync(IServiceProvider sp, IConfiguration config)
+{
+    var roles = sp.GetRequiredService<RoleManager<IdentityRole>>();
+    var users = sp.GetRequiredService<UserManager<ApplicationUser>>();
+
+    foreach (var r in new[] { Roles.Admin, Roles.User })
+        if (!await roles.RoleExistsAsync(r)) await roles.CreateAsync(new IdentityRole(r));
+
+    var email = config["Seed:AdminEmail"]!;
+    if (await users.FindByEmailAsync(email) is null)
+    {
+        var admin = new ApplicationUser { UserName = email, Email = email,
+            FirstName = "Foundly", LastName = "Admin", EmailConfirmed = true };
+        await users.CreateAsync(admin, config["Seed:AdminPassword"]!);
+        await users.AddToRoleAsync(admin, Roles.Admin);
+    }
+}
+```
+
+`Seed:AdminEmail` and `Seed:AdminPassword` live in `appsettings.Development.json`. That is a **development-only** password for your local database. For a real deployment, set them with user-secrets or environment variables instead. The real `DbSeeder` also seeds 8 sample items from the design when the table is empty (Development only).
+
+### Create / Edit item (Admin)
+- `ItemFormViewModel` holds the item fields, `IFormFile? Photo`, and dropdown lists (`Categories`, `Locations`).
+- POST: `ModelState.IsValid` → `ImageStorage.SaveAsync(photo)` (checks .jpg/.png/.webp ≤ 5 MB and saves it as `wwwroot/uploads/{Guid}.ext`) → `db.Add` / update → `SaveChangesAsync` → redirect to `/Admin/Items` with a `TempData` success message.
+- On Edit, a new photo replaces the old file, and `ImageStorage.Delete(oldPath)` removes it.
+- Create and Edit share one `_ItemForm.cshtml` partial.
+
+### Delete / mark as claimed (Admin, no page reload)
+- `[HttpPost, ValidateAntiForgeryToken]` actions return `Json(new { ok = true })`.
+- JS sends the token in the `RequestVerificationToken` header (the default header name, so nothing to configure).
+
+### Browse & search
+`Items.Index` and `Items.Search` share one private method `ApplyFilters(IQueryable<FoundItem>, BrowseViewModel)`. It applies `Name/Description Contains q`, `CategoryId`, `Location`, `Status`, and orders by `DateFound` (newest or oldest first). Use `.Include(i => i.Category)` and `.AsNoTracking()`.
+
+### Dashboard numbers
+Total, Available and Claimed are `CountAsync` calls. *Added this week* counts `CreatedAt >= today − 7 days`. *Recently added* is the 5 newest items.
+
+---
+
+## 6. JavaScript features (`wwwroot/js/site.js`)
+
+| # | Feature | Where | How |
+|---|---|---|---|
+| 1 | **Form validation** | Register, Login, Add/Edit item | DataAnnotations + `_ValidationScriptsPartial` (jQuery unobtrusive) give instant client-side errors. The extra JS rules from the design: password must contain a digit, Egyptian phone format, photo ≤ 5 MB, at least one contact method ticked. |
+| 2 | **Live search** (dynamic content) | Browse | On `input` (300 ms debounce) or `change` of the filter form: `fetch('/Items/Search?' + new URLSearchParams(new FormData(form)))`, then put the returned HTML into `#item-grid`. Without JS the form still submits normally (GET `/Items`). |
+| 3 | **Delete without reload** | Manage Items | The design's confirm modal (`fd-modal`) calls `fetch('/Admin/Delete/'+id, {method:'POST', headers:{RequestVerificationToken: token}})`. On `ok`, the row is removed and a toast is shown. |
+| 4 | **Status toggle** | Manage Items | Clicking the badge POSTs to `/Admin/ToggleStatus/id` and updates the badge text and class in place. |
+| 5 | Image preview | Add/Edit item | `URL.createObjectURL(file)` → `<img>` preview before upload. |
+
+The PDF needs only two features; 1 + 2 + 3 cover it with a margin.
+
+---
+
+## 7. Styling & UI
+
+- `wwwroot/css/foundly.css` is the design system's own CSS (tokens as CSS variables + `fd-*` components), copied from `Claude Design UI-UX/assets/`. `site.css` holds only page-specific additions.
+- Fonts are in `wwwroot/fonts`, images in `wwwroot/img` (logos, hero photos, sample item photos in `img/items`).
+- Build the views by copying the **static HTML/CSS** of each `.dc.html` page. Ignore its React runtime (`_runtime/`, `class Component extends DCLogic`): Razor + `site.js` replace it.
+- Two layouts: `_Layout` (top navbar + footer, public and user pages) and `_AdminLayout` (sidebar: Dashboard, Manage Items, Add New Item, View public site).
+- Reusable partials: `_ItemCard` (image, category, status badge, name, location, date, "View details") and `_ItemGrid` (the cards plus the empty state "No items match your search").
+- **Forgot password:** sending email is out of scope. Keep the page from the design but have it show "Contact the Foundly office to reset your password." (Identity's token flow can be added later.)
+
+**Simplified or cut from the design to keep the project small:** the dashboard's "Recent activity" feed (would need an audit table), "Fill from a saved office" (optional: a hardcoded JS list), and "Load more" paging (show all results, or add `Skip/Take` later).
+
+---
+
+## 8. Implementation steps (5 steps)
+
+Each step ends with a working build. Commit and push after every step.
+
+| Step | What | Status |
+|---|---|---|
+| **1. Foundation** | Razor Pages → MVC, EF Core + SQL Server LocalDB, Identity with roles, models, `AppDbContext`, `DbSeeder`, first migration | ✅ Done |
+| **2. Accounts** | `AccountController`: Register (gets the User role), Login, Logout, AccessDenied, ForgotPassword + view models and validation | ⏳ |
+| **3. Admin** | `AdminController` (`[Authorize(Roles="Admin")]`): Dashboard, Manage Items, Create/Edit with photo upload (`ImageStorage`), AJAX delete and status toggle | ⏳ |
+| **4. Public & User pages** | Role-tailored `Home.Index` (landing / User homepage / redirect Admin), `ItemsController` Browse with filters, live-search partial, Details (contact block only when signed in) | ⏳ |
+| **5. Design & polish** | Layouts and views styled with the Foundly design CSS, `site.js` features, full test checklist (§10) | ⏳ |
+
+### Running the project
+
+1. Install the EF Core CLI once: `dotnet tool install --global dotnet-ef --version 10.0.16`
+2. Run the app (F5 in Visual Studio, or `dotnet run`). On startup it applies migrations, creates the database `FoundlyDb` on `(localdb)\mssqllocaldb`, and seeds the roles, the admin account, the 7 categories and 8 sample items (sample items in Development only).
+3. Admin login: `admin@foundly.eg`, with the password in `appsettings.Development.json` → `Seed:AdminPassword`. Change it there **before the first run** if you want your own (the admin is only created once).
+
+After you change a model: `dotnet ef migrations add <Name> -o Data/Migrations`, then run the app (it migrates automatically) or `dotnet ef database update`.
+
+### What Step 1 changed
+- Moved `Pages/*` into `Views/` (`Home/Index`, `Home/Privacy`, `Shared/_Layout`, `Shared/Error`), removed the `PageModel` classes, and added `HomeController` + `ErrorViewModel`.
+- `Program.cs`: `AddControllersWithViews()` + `MapControllerRoute(...)`, EF Core, Identity, cookie paths, `UseAuthentication()`, `UseStaticFiles()` for runtime uploads, migrate + seed at startup.
+- Packages (all 10.0.16): `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.EntityFrameworkCore.Tools`.
+- Copied the design's CSS (`wwwroot/css/foundly.css`), fonts (`wwwroot/fonts`) and images (`wwwroot/img`) from `Claude Design UI-UX/assets/` with readable names.
+- `wwwroot/uploads/` is git-ignored (kept with a `.gitkeep`).
+
+---
+
+## 9. Suggested team split (2 students)
+
+| Student A: *Identity & Admin* | Student B: *Public site & UI* |
+|---|---|
+| MVC conversion, packages, `Program.cs` | `site.css` from tokens, `_Layout`, fonts/images |
+| `AppDbContext`, models, migration, seeder | `_ItemCard`, `_ItemGrid` partials |
+| `AccountController` + Login/Register views + validation | `HomeController` (landing + UserHome) |
+| `AdminController` CRUD + `ImageStorage` | `ItemsController` Browse/Details + filters |
+| AJAX delete & status toggle (JS #3, #4) | Live search (JS #2), image preview |
+| `_AdminLayout`, Dashboard, Manage, Add/Edit views | Details page contact block, Forgot password, AccessDenied |
+
+Agree on the models and `_ItemCard` on day one, since both halves depend on them. Each student should be able to explain the whole request flow: **route → controller → EF query → view model → Razor view**.
+
+---
+
+## 10. Quick test checklist
+
+- [ ] App starts and creates the DB, the 7 categories, both roles and the admin.
+- [ ] A new registration lands on the **User homepage** and has role User.
+- [ ] A User opening `/Admin` or `/Admin/Create` gets **Access denied** (server-side, not just a hidden link).
+- [ ] An anonymous visitor opening `/Admin` is redirected to Login.
+- [ ] Admin can create (with and without a photo), edit, toggle status, and delete without reload.
+- [ ] Browse filters update live as you type, and the empty state appears when nothing matches.
+- [ ] Details hides the contact block when signed out and shows it when signed in.
+- [ ] Invalid forms show errors client-side *and* server-side (try with JS disabled).
