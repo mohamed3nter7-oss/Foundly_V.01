@@ -12,16 +12,16 @@ Foundly is a lost-and-found website for Assiut. Admins post the items that were 
 
 | Requirement | How Foundly meets it |
 |---|---|
-| ASP.NET Core **MVC** | Controllers + Views (the current Razor Pages template must be converted, see §8 step 1) |
+| ASP.NET Core **MVC** | Controllers + Views (the Razor Pages template was converted in step 1) |
 | Login / Register with Identity | `AccountController` uses `UserManager` / `SignInManager` |
 | Roles Admin & User | Seeded at startup; every new registration gets **User** |
 | Seed one Admin | `DbSeeder` creates the admin from `appsettings` |
-| `[Authorize]`, `[Authorize(Roles="Admin")]`, `User.IsInRole("Admin")` | Used in `AdminController`, `HomeController`, and `_Layout` navigation |
+| `[Authorize]`, `[Authorize(Roles="Admin")]`, `User.IsInRole("Admin")` | `[Authorize(Roles="Admin")]` on `AdminController`, `[Authorize]` on `Account.Logout`, `User.IsInRole` in `HomeController.Index`, the `_Nav` navbar and the item page's Edit button |
 | Role-tailored homepage | `/` shows the public landing page, the **User homepage**, or redirects an Admin to the **Admin dashboard** |
 | Full CRUD for Admin | `AdminController`: Create, Read, Update, Delete for `FoundItem` |
 | User can only view | `ItemsController` is read-only |
-| Consistent CSS | One `site.css` built from `Claude Design UI-UX/ds/foundly/tokens.json` |
-| ≥ 2 JS features | (1) Form validation (2) Live search without reload (3) AJAX delete & status toggle (4) Image preview |
+| Consistent CSS | The design system's `foundly.css` (tokens + `fd-*` components) on every page, plus page styles in `site.css` |
+| ≥ 2 JS features | 8 features, see §6: form validation, live search, load more, delete and status change without reload, photo preview, carousel, … |
 
 ---
 
@@ -54,43 +54,40 @@ flowchart LR
 ```
 Foundly_V.01/
 ├── Controllers/
-│   ├── HomeController.cs        // landing page / user home / admin redirect
+│   ├── HomeController.cs        // landing page / User homepage / Admin redirect, error pages
 │   ├── ItemsController.cs       // Browse, Search (partial), Details: read-only
 │   ├── AccountController.cs     // Register, Login, Logout, AccessDenied, ForgotPassword
 │   └── AdminController.cs       // [Authorize(Roles="Admin")] dashboard + CRUD
 ├── Data/
-│   ├── AppDbContext.cs
-│   ├── DbSeeder.cs              // roles + admin account
+│   ├── AppDbContext.cs          // + 7 seeded categories
+│   ├── DbSeeder.cs              // roles, admin account, sample items
 │   └── Migrations/
-├── Models/
-│   ├── ApplicationUser.cs
-│   ├── FoundItem.cs
-│   ├── Category.cs
-│   ├── ItemStatus.cs            // enum
-│   └── Roles.cs                 // const strings "Admin", "User"
-├── ViewModels/
-│   ├── LoginViewModel.cs
-│   ├── RegisterViewModel.cs
-│   ├── ItemFormViewModel.cs     // Create + Edit (includes IFormFile Photo)
-│   ├── BrowseViewModel.cs       // filters + results
-│   ├── DashboardViewModel.cs
-│   └── UserHomeViewModel.cs
+├── Models/                      // ApplicationUser, FoundItem, Category, ItemStatus, Roles
+├── ViewModels/                  // Login, Register, ForgotPassword, ItemForm, Dashboard,
+│                                // ManageItems, Home, Browse, ItemDetails
 ├── Services/
-│   └── ImageStorage.cs
+│   └── ImageStorage.cs          // checks, saves and deletes item photos
 ├── Helpers/
-│   └── Locations.cs             // fixed list of Assiut locations for dropdowns
+│   ├── Locations.cs             // fixed list of Assiut places for dropdowns
+│   ├── Offices.cs               // "Fill from a saved office" list
+│   ├── Format.cs                // dates, initials, tel: links
+│   └── Icons.cs                 // the design's SVG icons
 ├── Views/
-│   ├── Shared/ _Layout.cshtml, _AdminLayout.cshtml, _ItemCard.cshtml, _ItemGrid.cshtml, _ValidationScriptsPartial.cshtml
-│   ├── Home/   Index.cshtml (public), UserHome.cshtml
-│   ├── Items/  Index.cshtml (Browse), Details.cshtml
+│   ├── Shared/  _Layout, _AdminLayout, _AuthLayout, _Nav, _Footer, _ItemCard, _CategoryTiles,
+│   │            _StatusBadge, _QuickRail, _HeroSearch, _FormErrors, _PasswordReveal, Error
+│   ├── Home/    Index (public), UserHome, Status (404 / other errors)
+│   ├── Items/   Index (Browse), _BrowseResults, Details
 │   ├── Account/ Login, Register, ForgotPassword, AccessDenied
-│   └── Admin/  Index (Dashboard), Items (Manage), Create, Edit, _ItemForm.cshtml
+│   └── Admin/   Index (Dashboard), Items (Manage), Create, Edit, _ItemForm
 ├── wwwroot/
-│   ├── css/site.css             // design tokens → CSS variables
-│   ├── js/site.js               // live search, delete, toggle, preview
-│   ├── img/                     // design assets + placeholder
+│   ├── css/foundly.css          // design system from Claude Design
+│   ├── css/site.css             // page styles
+│   ├── js/site.js               // all JavaScript features (§6)
+│   ├── fonts/, img/             // design fonts, logos, photos, placeholder
+│   ├── lib/                     // jQuery + validation (client-side form errors)
 │   └── uploads/                 // item photos (git-ignored)
-├── appsettings.json
+├── appsettings.json             // connection string
+├── appsettings.Development.json // admin seed account (dev only)
 └── Program.cs
 ```
 
@@ -288,7 +285,7 @@ public static async Task SeedAsync(IServiceProvider sp, IConfiguration config)
 - JS sends the token in the `RequestVerificationToken` header (the default header name, so nothing to configure).
 
 ### Browse & search
-`Items.Index` and `Items.Search` share one private method `ApplyFilters(IQueryable<FoundItem>, BrowseViewModel)`. It applies `Name/Description Contains q`, `CategoryId`, `Location`, `Status`, and orders by `DateFound` (newest or oldest first). Use `.Include(i => i.Category)` and `.AsNoTracking()`.
+`Items.Index` and `Items.Search` share one private method `LoadResults(BrowseViewModel)`. It applies `Name/Description/Location Contains q`, `CategoryId`, `Location`, date range, `Status`, orders by `DateFound` (newest or oldest first) and takes 12 per page, with `.Include(i => i.Category)`.
 
 ### Dashboard numbers
 Total, Available and Claimed are `CountAsync` calls. *Added this week* counts `CreatedAt >= today − 7 days`. *Recently added* is the 5 newest items.
@@ -299,13 +296,17 @@ Total, Available and Claimed are `CountAsync` calls. *Added this week* counts `C
 
 | # | Feature | Where | How |
 |---|---|---|---|
-| 1 | **Form validation** | Register, Login, Add/Edit item | DataAnnotations + `_ValidationScriptsPartial` (jQuery unobtrusive) give instant client-side errors. The extra JS rules from the design: password must contain a digit, Egyptian phone format, photo ≤ 5 MB, at least one contact method ticked. |
-| 2 | **Live search** (dynamic content) | Browse | On `input` (300 ms debounce) or `change` of the filter form: `fetch('/Items/Search?' + new URLSearchParams(new FormData(form)))`, then put the returned HTML into `#item-grid`. Without JS the form still submits normally (GET `/Items`). |
-| 3 | **Delete without reload** | Manage Items | The design's confirm modal (`fd-modal`) calls `fetch('/Admin/Delete/'+id, {method:'POST', headers:{RequestVerificationToken: token}})`. On `ok`, the row is removed and a toast is shown. |
-| 4 | **Status toggle** | Manage Items | Clicking the badge POSTs to `/Admin/ToggleStatus/id` and updates the badge text and class in place. |
-| 5 | Image preview | Add/Edit item | `URL.createObjectURL(file)` → `<img>` preview before upload. |
+| 1 | **Form validation** | Register, Login, Add/Edit item | DataAnnotations + `_ValidationScriptsPartial` (jQuery unobtrusive) show errors instantly; `site.js` adds the photo check and "at least one contact method". The server checks everything again. |
+| 2 | **Delete without reload** | Manage Items | The confirm dialog calls `fetch('/Admin/Delete/'+id, {method:'POST'})` with the anti-forgery token header; the row fades out, counts update, a toast confirms. |
+| 3 | **Status toggle** | Manage Items | Clicking a status badge POSTs to `/Admin/ToggleStatus/id` and updates the badge in place. |
+| 4 | **Photo preview + drag and drop** | Add/Edit item | `URL.createObjectURL(file)` shows the photo before upload; type and size are checked first. |
+| 5 | **Fill from a saved office** | Add/Edit item | Picking an office fills the four contact fields. |
+| 6 | **Live search** | Browse | Typing (300 ms pause) or changing a filter calls `/Items/Search?…` and swaps in `_BrowseResults`; filter chips and "Clear filters" work the same way; the URL is kept in sync with `history.replaceState`. Without JS it is a normal GET form. |
+| 7 | **Load more** | Browse | Fetches the next 12 results and appends the cards. |
+| 8 | **"Just found" carousel** | Landing page | Previous / next switch between the 6 newest available items (data in `data-slides`). |
+| + | Small extras | All | Password show/hide, mobile menu, toasts, auto-submitting admin filters. |
 
-The PDF needs only two features; 1 + 2 + 3 cover it with a margin.
+The PDF asks for two features; 1 (validation) and 6 (dynamic update without reload) are the clearest ones to demo.
 
 ---
 
@@ -314,11 +315,11 @@ The PDF needs only two features; 1 + 2 + 3 cover it with a margin.
 - `wwwroot/css/foundly.css` is the design system's own CSS (tokens as CSS variables + `fd-*` components), copied from `Claude Design UI-UX/assets/`. `site.css` holds only page-specific additions.
 - Fonts are in `wwwroot/fonts`, images in `wwwroot/img` (logos, hero photos, sample item photos in `img/items`).
 - Build the views by copying the **static HTML/CSS** of each `.dc.html` page. Ignore its React runtime (`_runtime/`, `class Component extends DCLogic`): Razor + `site.js` replace it.
-- Two layouts: `_Layout` (top navbar + footer, public and user pages) and `_AdminLayout` (sidebar: Dashboard, Manage Items, Add New Item, View public site).
-- Reusable partials: `_ItemCard` (image, category, status badge, name, location, date, "View details") and `_ItemGrid` (the cards plus the empty state "No items match your search").
+- Three layouts: `_Layout` (navbar + footer: homepages, Browse, Details, error pages), `_AuthLayout` (photo panel + form: Login, Register, Forgot password, Access denied) and `_AdminLayout` (sidebar: Dashboard, Manage Items, Add New Item, View public site; a compact top bar on phones).
+- Reusable partials: `_ItemCard` (image, category, status badge, name, location, date, "View details"), `_BrowseResults` (count, chips, cards, empty state, "Load more"), `_Nav`, `_Footer`, `_CategoryTiles`.
 - **Forgot password:** sending email is out of scope. Keep the page from the design but have it show "Contact the Foundly office to reset your password." (Identity's token flow can be added later.)
 
-**Simplified or cut from the design to keep the project small:** the dashboard's "Recent activity" feed (would need an audit table), "Fill from a saved office" (optional: a hardcoded JS list), and "Load more" paging (show all results, or add `Skip/Take` later).
+**Simplified or cut from the design to keep the project small:** the dashboard's "Recent activity" feed (would need an audit table; it shows *Items by category* instead), extra photo thumbnails on the item page (one photo per item), and the footer's social links. Manage Items shows all items without paging.
 
 ---
 
@@ -332,7 +333,7 @@ Each step ends with a working build. Commit and push after every step.
 | **2. Accounts** | `AccountController`: Register (gets the User role), Login, Logout, AccessDenied, ForgotPassword + view models and validation | ✅ Done |
 | **3. Admin** | `AdminController` (`[Authorize(Roles="Admin")]`): Dashboard, Manage Items, Create/Edit with photo upload (`ImageStorage`), AJAX delete and status toggle | ✅ Done |
 | **4. Public & User pages** | Role-tailored `Home.Index` (landing / User homepage / redirect Admin), `ItemsController` Browse with filters, live-search partial, Details (contact block only when signed in) | ✅ Done |
-| **5. Design & polish** | Layouts and views styled with the Foundly design CSS, `site.js` features, full test checklist (§10) | ⏳ |
+| **5. Design & polish** | Error pages, phone layouts, cleanup, full test checklist (§10) on a fresh database | ✅ Done |
 
 ### Running the project
 
@@ -384,6 +385,13 @@ After you change a model: `dotnet ef migrations add <Name> -o Data/Migrations`, 
 - `wwwroot/js/site.js`: **JS feature #6** live search (results update while typing, filters and chips without reload, URL kept in sync), **#7** "Load more" without reload, **#8** "Just found" carousel on the landing page, plus the mobile menu.
 - Changed from the design: item photos are a single image (no extra thumbnails); the details page has no "Sample details" note; the "Follow" social links were left out of the footer.
 
+### What Step 5 changed
+- Error pages in the design: `UseStatusCodePagesWithReExecute` sends 404s (unknown URL, deleted item) and other error codes to `Home/Status`.
+- Phones: the admin sidebar becomes a compact top bar; spacing fix on the login/register photo panel.
+- Removed the unused Bootstrap library from `wwwroot/lib` (the pages use the Foundly design CSS only).
+- Docs: this file brought up to date, and a `README.md` with how to run the project.
+- Ran the full checklist (§10) against a brand-new database: all items pass.
+
 ---
 
 ## 9. Suggested team split (2 students)
@@ -391,10 +399,10 @@ After you change a model: `dotnet ef migrations add <Name> -o Data/Migrations`, 
 | Student A: *Identity & Admin* | Student B: *Public site & UI* |
 |---|---|
 | MVC conversion, packages, `Program.cs` | `site.css` from tokens, `_Layout`, fonts/images |
-| `AppDbContext`, models, migration, seeder | `_ItemCard`, `_ItemGrid` partials |
+| `AppDbContext`, models, migration, seeder | `_ItemCard`, `_BrowseResults` partials |
 | `AccountController` + Login/Register views + validation | `HomeController` (landing + UserHome) |
 | `AdminController` CRUD + `ImageStorage` | `ItemsController` Browse/Details + filters |
-| AJAX delete & status toggle (JS #3, #4) | Live search (JS #2), image preview |
+| Delete & status toggle without reload (JS #2, #3) | Live search and load more (JS #6, #7), carousel (JS #8) |
 | `_AdminLayout`, Dashboard, Manage, Add/Edit views | Details page contact block, Forgot password, AccessDenied |
 
 Agree on the models and `_ItemCard` on day one, since both halves depend on them. Each student should be able to explain the whole request flow: **route → controller → EF query → view model → Razor view**.
@@ -403,11 +411,11 @@ Agree on the models and `_ItemCard` on day one, since both halves depend on them
 
 ## 10. Quick test checklist
 
-- [ ] App starts and creates the DB, the 7 categories, both roles and the admin.
-- [ ] A new registration lands on the **User homepage** and has role User.
-- [ ] A User opening `/Admin` or `/Admin/Create` gets **Access denied** (server-side, not just a hidden link).
-- [ ] An anonymous visitor opening `/Admin` is redirected to Login.
-- [ ] Admin can create (with and without a photo), edit, toggle status, and delete without reload.
-- [ ] Browse filters update live as you type, and the empty state appears when nothing matches.
-- [ ] Details hides the contact block when signed out and shows it when signed in.
-- [ ] Invalid forms show errors client-side *and* server-side (try with JS disabled).
+- [x] App starts and creates the DB, the 7 categories, both roles and the admin.
+- [x] A new registration lands on the **User homepage** and has role User.
+- [x] A User opening `/Admin` or `/Admin/Create` gets **Access denied** (server-side, not just a hidden link).
+- [x] An anonymous visitor opening `/Admin` is redirected to Login.
+- [x] Admin can create (with and without a photo), edit, toggle status, and delete without reload.
+- [x] Browse filters update live as you type, and the empty state appears when nothing matches.
+- [x] Details hides the contact block when signed out and shows it when signed in.
+- [x] Invalid forms show errors client-side *and* server-side (try with JS disabled).

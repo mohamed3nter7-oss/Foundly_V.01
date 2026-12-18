@@ -61,6 +61,13 @@ namespace Foundly_V._01.Controllers
             return View("UserHome", model);
         }
 
+        // GET /Home/Status/404 — shown for error status codes (see UseStatusCodePagesWithReExecute).
+        public IActionResult Status(int id)
+        {
+            Response.StatusCode = id;
+            return View(id);
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

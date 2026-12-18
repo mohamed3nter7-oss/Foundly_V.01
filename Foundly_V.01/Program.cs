@@ -57,6 +57,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// A 404 (unknown URL, item that doesn't exist) or 403 shows the Foundly page
+// from HomeController.Status instead of the browser's blank error.
+app.UseStatusCodePagesWithReExecute("/Home/Status/{0}");
+
 app.UseHttpsRedirection();
 
 // Serves files added at runtime (item photos in wwwroot/uploads);

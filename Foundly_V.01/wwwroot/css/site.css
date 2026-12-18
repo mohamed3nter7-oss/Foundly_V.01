@@ -34,7 +34,7 @@ body { margin: 0; background: var(--bg); }
 
 /* ---------- Auth pages (Login, Register, Forgot password, Access denied) ---------- */
 .auth-page { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; min-height: 100vh; background: var(--bg); }
-.auth-aside { flex: 1 1 460px; min-height: 520px; border-radius: var(--radius-xl); overflow: hidden; padding: 36px; display: flex; flex-direction: column; justify-content: space-between; color: var(--surface); }
+.auth-aside { flex: 1 1 460px; min-height: 520px; border-radius: var(--radius-xl); overflow: hidden; padding: 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; color: var(--surface); }
 .auth-logo { height: 32px; display: block; }
 .auth-aside__body { display: flex; flex-direction: column; gap: 18px; max-width: 520px; }
 .auth-aside__title { margin: 0; font: 300 54px/56px var(--font-display); letter-spacing: -.03em; color: var(--surface); }
@@ -67,6 +67,20 @@ body { margin: 0; background: var(--bg); }
 .admin-side__user { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-lg); background: rgba(255,255,255,.06); }
 .fd-side .side-button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--surface-sage); font: 500 14px/20px var(--font-sans); cursor: pointer; text-align: left; }
 .fd-side .side-button:hover { background: rgba(255,255,255,.07); color: var(--surface); }
+/* Phones and small tablets: the sidebar becomes a compact bar above the page,
+   with the links in one scrollable row and only the initials + log-out icon. */
+@media (max-width: 860px) {
+    .admin-side { flex: 1 1 100%; width: auto; min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px; }
+    .admin-side .fd-side__brand { padding: 4px 8px; margin-right: auto; }
+    .admin-side .fd-side__label { display: none; }
+    .admin-side > a { padding: 9px 12px; font-size: 13px; }
+    .admin-side .admin-side__bottom { order: -1; margin: 0; flex-direction: row; align-items: center; gap: 6px; }
+    .admin-side__user { padding: 0; background: none; }
+    .admin-side__user > span:last-child { display: none !important; } /* beats the inline display:flex */
+    .admin-side .side-button { width: auto; padding: 9px; font-size: 0; }
+    .admin-side .side-button .fd-icon { font-size: 14px; }
+    .admin-side .fd-side__brand { order: -2; }
+}
 .admin-main { flex: 999 1 560px; min-width: 0; padding: 22px clamp(12px, 2vw, 28px) 40px; display: flex; flex-direction: column; gap: 24px; }
 .admin-header { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-end; }
 .admin-header__text { display: flex; flex-direction: column; gap: 12px; }
