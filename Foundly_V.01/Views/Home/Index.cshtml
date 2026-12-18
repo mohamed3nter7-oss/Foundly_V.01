@@ -1,13 +1,123 @@
+@* Public landing page for visitors who are not signed in (Main.dc.html in the design). *@
+@model HomeViewModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Lost & found in Assiut";
+    ViewData["Nav"] = "Home";
+    var featured = Model.FeaturedItems.FirstOrDefault();
+    // Data for the "Just found" carousel; site.js switches between these without reloading.
+    var slides = Model.FeaturedItems.Select(i => new
+    {
+        name = i.Name,
+        img = i.ImageUrl,
+        text = $"Found at {i.Location} on {Format.Date(i.DateFound)}.",
+        url = Url.Action("Details", "Items", new { id = i.Id })
+    });
 }
 
-@if (TempData["Welcome"] is string welcome)
-{
-    <div class="alert alert-success">@welcome</div>
-}
+<section class="ph-hero ph-dark home-hero">
+    <partial name="_Nav" />
+    <div class="home-hero__main">
+        <partial name="_QuickRail" />
+        <div class="home-hero__text">
+            <p class="fd-overline">Lost <i></i> Found <i></i> Returned</p>
+            <h1 class="fd-display">Lost something<br>in <span class="fd-accent-word">Assiut?</span></h1>
+            <p class="fd-lead">Search belongings found across the city, from Assiut University to the railway station, and get clear steps to pick them up.</p>
+            <partial name="_HeroSearch" model="@("Try “wallet”, “iPhone” or “keys”")" />
+            <div class="home-hero__links">
+                <a class="fd-btn fd-btn--secondary fd-btn--arrow" asp-controller="Items" asp-action="Index">Browse Found Items<span class="fd-btn__arrow">@Icons.Arrow()</span></a>
+                <a class="fd-play" href="#how"><span>@Icons.Info()</span>How it works</a>
+            </div>
+        </div>
+    </div>
+    <div class="home-hero__cards">
+        @if (featured != null)
+        {
+            <article class="fd-feature fd-glass fd-glass--strong home-feature" data-carousel data-slides="@System.Text.Json.JsonSerializer.Serialize(slides)">
+                <div class="fd-feature__img"><img src="@featured.ImageUrl" alt="@featured.Name" data-slide-img><span class="fd-overline">Just found</span></div>
+                <div class="fd-feature__body">
+                    <div class="fd-feature__top">
+                        <h3 class="home-feature__title" data-slide-name>@featured.Name</h3>
+                        <span class="fd-feature__count" data-slide-count>01 / @Model.FeaturedItems.Count.ToString("00")</span>
+                    </div>
+                    <p class="home-feature__text" data-slide-text>Found at @featured.Location on @Format.Date(featured.DateFound).</p>
+                    <a class="fd-card__link" href="@Url.Action("Details", "Items", new { id = featured.Id })" data-slide-link>View item @Icons.Arrow()</a>
+                    <div class="fd-feature__bottom">
+                        <div class="fd-dots" aria-hidden="true">
+                            @for (var i = 0; i < Model.FeaturedItems.Count; i++)
+                            {
+                                <i class="@(i == 0 ? "is-active" : "")"></i>
+                            }
+                        </div>
+                        @if (Model.FeaturedItems.Count > 1)
+                        {
+                            <div class="home-feature__buttons">
+                                <button type="button" class="fd-btn fd-btn--icon fd-btn--sm" aria-label="Previous item" data-slide-prev>@Icons.ArrowLeft()</button>
+                                <button type="button" class="fd-btn fd-btn--icon fd-btn--sm fd-btn--primary" aria-label="Next item" data-slide-next>@Icons.Arrow()</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </article>
+        }
+        <div class="fd-stats fd-glass fd-glass--strong home-stats">
+            <div>@Icons.Box()<b>@Model.TotalItems</b><span>Items listed</span></div>
+            <div>@Icons.CheckCircle()<b>@Model.ClaimedItems</b><span>Returned to owners</span></div>
+            <div>@Icons.Pin(null)<b>@Model.CollectionPoints</b><span>Collection points</span></div>
+        </div>
+        <a class="fd-cta-card ph-dusk home-cta" href="#how">
+            <div class="fd-cta-card__top"><img class="fd-cta-card__thumb" src="~/img/items/house-keys.jpg" alt=""><span class="fd-btn fd-btn--icon fd-btn--sm" aria-hidden="true">@Icons.Arrow()</span></div>
+            <h3>Found something?<br>Hand it in.</h3>
+            <p>Drop it at any collection point and we’ll list it for its owner.</p>
+        </a>
+    </div>
+</section>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome to Foundly</h1>
-    <p>Lost &amp; found items in Assiut. The real homepage arrives in Step 4.</p>
-</div>
+<section class="home-section">
+    <div class="home-section__head">
+        <div class="home-section__title"><p class="fd-overline">Updated daily <i></i> Across Assiut</p><h2 class="fd-h2">Recently <span class="fd-accent-word">found</span></h2></div>
+        <a class="fd-btn fd-btn--secondary fd-btn--arrow" asp-controller="Items" asp-action="Index">View all items<span class="fd-btn__arrow">@Icons.Arrow()</span></a>
+    </div>
+    <div class="fd-grid fd-grid--4">
+        @foreach (var item in Model.RecentItems)
+        {
+            <partial name="_ItemCard" model="item" />
+        }
+    </div>
+</section>
+
+<section class="home-section" id="categories">
+    <div class="home-section__title home-section__title--solo"><p class="fd-overline">Browse by category</p><h2 class="fd-h2">What did you lose?</h2></div>
+    <partial name="_CategoryTiles" model="Model.Categories" />
+</section>
+
+<section id="how" class="home-how">
+    <div class="home-how__inner">
+        <div class="home-section__head">
+            <div class="home-section__title"><p class="fd-overline">How it works</p><h2 class="fd-h2">Three steps to<br>get it <span class="fd-accent-word">back</span></h2></div>
+            <p class="fd-lead" style="max-width:380px">No forms to fill and no fees. If it was handed in anywhere in Assiut, it will be here.</p>
+        </div>
+        <div class="fd-steps">
+            <div class="fd-step"><span class="fd-step__num">01</span><h3>Search for your belonging</h3><p>Type what you lost, or browse by category and the place you think you lost it.</p></div>
+            <div class="fd-step"><span class="fd-step__num">02</span><h3>Check the item details</h3><p>Compare the photo, description, and where and when it was found.</p></div>
+            <div class="fd-step"><span class="fd-step__num">03</span><h3>Follow the pickup steps</h3><p>Go to the listed collection point with your ID and describe one detail only the owner would know.</p></div>
+        </div>
+    </div>
+</section>
+
+<section id="why" class="home-section home-why">
+    <div class="home-section__title"><p class="fd-overline">Why Foundly</p><h2 class="fd-h2">A calmer way to<br>find what’s <span class="fd-accent-word">yours</span></h2></div>
+    <div class="home-why__grid">
+        <div class="home-why__item">@Icons.Search()<h3>Easy discovery</h3><p>Search by name or keyword and narrow by category, place and date.</p></div>
+        <div class="home-why__item">@Icons.List()<h3>Organised listings</h3><p>Every item has a photo, a reference and the same clear details.</p></div>
+        <div class="home-why__item">@Icons.Pin(null)<h3>Location-based</h3><p>See exactly where in Assiut each item was found and where to collect it.</p></div>
+        <div class="home-why__item">@Icons.People()<h3>Community service</h3><p>Free for everyone in Assiut. No ads, no fees, no selling.</p></div>
+    </div>
+</section>
+
+<section class="ph-dusk-wide home-final">
+    <div class="home-final__inner">
+        <p class="fd-overline" style="color:var(--surface-sage)">Don’t give up on it</p>
+        <h2 class="fd-h2 home-final__title">Your belonging might<br>already be <span style="color:var(--accent)">here.</span></h2>
+        <div><a class="fd-btn fd-btn--lg fd-btn--arrow home-final__btn" asp-controller="Items" asp-action="Index">Find My Item<span class="fd-btn__arrow">@Icons.Arrow(null)</span></a></div>
+    </div>
+</section>

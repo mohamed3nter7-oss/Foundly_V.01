@@ -1,0 +1,79 @@
+@* Homepage for a signed-in User (UserHome.dc.html in the design). *@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+    ViewData["Nav"] = "Home";
+    var name = string.IsNullOrWhiteSpace(Model.FirstName) ? "there" : Model.FirstName;
+    var todayLine = Model.FoundToday switch
+    {
+        0 => "No new items were handed in today yet.",
+        1 => "1 new item was handed in today.",
+        _ => $"{Model.FoundToday} new items were handed in today."
+    };
+}
+
+<section class="ph-hero ph-dark home-hero home-hero--user">
+    <partial name="_Nav" />
+    <div class="home-hero__main home-hero__main--user">
+        <partial name="_QuickRail" />
+        <div class="home-hero__text">
+            @if (Model.WelcomeMessage != null)
+            {
+                <div class="fd-alert fd-alert--success fd-glass home-welcome" role="status">@Icons.CheckCircle()<span>@Model.WelcomeMessage</span></div>
+            }
+            <p class="fd-overline">Your homepage</p>
+            <h1 class="fd-display home-hero__hello">Welcome back,<br><span class="fd-accent-word">@name</span></h1>
+            <p class="fd-lead">@todayLine Search, or start from a category below.</p>
+            <partial name="_HeroSearch" model="@("What are you looking for?")" />
+        </div>
+        <aside class="fd-glass fd-glass--strong home-retrieve">
+            <p class="fd-overline">Getting it back</p>
+            <h2>How to retrieve an item</h2>
+            <ol>
+                <li><span class="fd-retrieve__n">1</span>Open the item and check the photo and details.</li>
+                <li><span class="fd-retrieve__n">2</span>Go to the listed collection point with a photo ID.</li>
+                <li><span class="fd-retrieve__n">3</span>Describe one detail and quote the reference.</li>
+            </ol>
+        </aside>
+    </div>
+</section>
+
+<section class="home-section home-section--tight">
+    <div class="home-section__title home-section__title--solo"><p class="fd-overline">Quick access</p></div>
+    <div class="cat-tiles">
+        <a class="fd-cat quick-tile" asp-controller="Items" asp-action="Index">
+            <span class="fd-cat__icon">@Icons.Box()</span>
+            <span><span class="fd-cat__name">All found items</span><span class="fd-cat__count">@Model.TotalItems items</span></span>@Icons.Arrow()
+        </a>
+        <a class="fd-cat quick-tile" asp-controller="Items" asp-action="Index" asp-route-date="today">
+            <span class="fd-cat__icon">@Icons.Clock()</span>
+            <span><span class="fd-cat__name">Found today</span><span class="fd-cat__count">@Model.FoundToday new @(Model.FoundToday == 1 ? "item" : "items")</span></span>@Icons.Arrow()
+        </a>
+        <a class="fd-cat quick-tile" asp-controller="Items" asp-action="Index" asp-route-location="Assiut University">
+            <span class="fd-cat__icon">@Icons.Pin(null)</span>
+            <span><span class="fd-cat__name">Near Assiut University</span><span class="fd-cat__count">@Model.NearUniversity items</span></span>@Icons.Arrow()
+        </a>
+        <a class="fd-cat quick-tile" asp-controller="Items" asp-action="Index" asp-route-categoryId="3">
+            <span class="fd-cat__icon">@Icons.Category(3)</span>
+            <span><span class="fd-cat__name">IDs &amp; Documents</span><span class="fd-cat__count">@Model.CountFor(3) items</span></span>@Icons.Arrow()
+        </a>
+    </div>
+</section>
+
+<section class="home-section">
+    <div class="home-section__head">
+        <div class="home-section__title"><p class="fd-overline">New this week</p><h2 class="fd-h2">Recently <span class="fd-accent-word">found</span></h2></div>
+        <a class="fd-btn fd-btn--secondary fd-btn--arrow" asp-controller="Items" asp-action="Index">View all items<span class="fd-btn__arrow">@Icons.Arrow()</span></a>
+    </div>
+    <div class="fd-grid fd-grid--4">
+        @foreach (var item in Model.RecentItems)
+        {
+            <partial name="_ItemCard" model="item" />
+        }
+    </div>
+</section>
+
+<section class="home-section home-section--last" id="categories">
+    <div class="home-section__title home-section__title--solo"><p class="fd-overline">Browse by category</p><h2 class="fd-h2">Start from a category</h2></div>
+    <partial name="_CategoryTiles" model="Model.Categories" />
+</section>

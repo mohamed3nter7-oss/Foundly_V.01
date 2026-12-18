@@ -1,0 +1,8 @@
+@* Big search box on the homepages. A normal GET form: it opens Browse with ?q=... *@
+@model string
+<form class="fd-search hero-search" role="search" asp-controller="Items" asp-action="Index" method="get">
+    @Icons.Search()
+    <label class="fd-sr" for="hero-q">Search found items</label>
+    <input id="hero-q" name="q" type="search" placeholder="@Model" autocomplete="off">
+    <button class="fd-btn fd-btn--primary fd-btn--arrow" type="submit">Find My Item<span class="fd-btn__arrow">@Icons.Arrow()</span></button>
+</form>

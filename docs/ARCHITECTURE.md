@@ -210,10 +210,10 @@ Each design file in `Claude Design UI-UX/` maps to one action and one view.
 | Design file | URL | Controller.Action | Access |
 |---|---|---|---|
 | `Main.dc.html` | `/` | `Home.Index` (not signed in) | Public |
-| `UserHome.dc.html` | `/` | `Home.Index` → `UserHome` view | `[Authorize]`, role User |
+| `UserHome.dc.html` | `/` | `Home.Index` → `UserHome` view | Signed in, role User (an Admin is redirected to `/Admin`) |
 | `AdminDashboard.dc.html` | `/Admin` | `Admin.Index` | `[Authorize(Roles="Admin")]` |
-| `Browse.dc.html` | `/Items?q=&categoryId=&location=&status=&sort=` | `Items.Index` | Public |
-| *(partial for live search)* | `/Items/Search?...` | `Items.Search` → `_ItemGrid` | Public |
+| `Browse.dc.html` | `/Items?q=&categoryId=&location=&date=&status=&sort=&page=` | `Items.Index` | Public |
+| *(partial for live search)* | `/Items/Search?...` | `Items.Search` → `_BrowseResults` | Public |
 | `ItemDetails.dc.html` | `/Items/Details/5` | `Items.Details` | Public; **contact & retrieval block only when signed in** |
 | `Login.dc.html` | `/Account/Login` | `Account.Login` GET/POST | Anonymous |
 | `Register.dc.html` | `/Account/Register` | `Account.Register` GET/POST | Anonymous |
@@ -331,7 +331,7 @@ Each step ends with a working build. Commit and push after every step.
 | **1. Foundation** | Razor Pages → MVC, EF Core + SQL Server LocalDB, Identity with roles, models, `AppDbContext`, `DbSeeder`, first migration | ✅ Done |
 | **2. Accounts** | `AccountController`: Register (gets the User role), Login, Logout, AccessDenied, ForgotPassword + view models and validation | ✅ Done |
 | **3. Admin** | `AdminController` (`[Authorize(Roles="Admin")]`): Dashboard, Manage Items, Create/Edit with photo upload (`ImageStorage`), AJAX delete and status toggle | ✅ Done |
-| **4. Public & User pages** | Role-tailored `Home.Index` (landing / User homepage / redirect Admin), `ItemsController` Browse with filters, live-search partial, Details (contact block only when signed in) | ⏳ |
+| **4. Public & User pages** | Role-tailored `Home.Index` (landing / User homepage / redirect Admin), `ItemsController` Browse with filters, live-search partial, Details (contact block only when signed in) | ✅ Done |
 | **5. Design & polish** | Layouts and views styled with the Foundly design CSS, `site.js` features, full test checklist (§10) | ⏳ |
 
 ### Running the project
@@ -371,6 +371,18 @@ After you change a model: `dotnet ef migrations add <Name> -o Data/Migrations`, 
 - `wwwroot/js/site.js`: **JS feature #3** delete without reload, **#4** status toggle, **#5** photo preview + drag and drop, plus "fill from saved office" and auto-submitting filters.
 - `FoundItem.ImageUrl` (not stored) returns the photo or `/img/item-placeholder.svg`.
 - Changed from the design: the dashboard's "Recent activity" panel shows **Items by category** instead (no audit table needed); Manage Items shows all results with no paging.
+
+### What Step 4 changed
+- `Controllers/HomeController.cs`: `Index` gives each role its own homepage. Admin → redirected to `/Admin`; signed-in User → `Views/Home/UserHome.cshtml` ("Welcome back, Sara", today's count, quick access); visitor → `Views/Home/Index.cshtml` (landing page). The template's Privacy page was removed.
+- `Controllers/ItemsController.cs` (public):
+  - `Index`: Browse with search (name, description, location), category, location, date (today / 7 / 30 days), status, sort, 12 per page.
+  - `Search`: same filters, returns only `_BrowseResults` for live search and "Load more".
+  - `Details`: the item, 3 similar items; who holds it and how to get it back only for signed-in accounts, otherwise a "Sign in to see…" box with a return link. Admins also get an **Edit item** button (`User.IsInRole`).
+- `ViewModels/`: `HomeViewModel`, `BrowseViewModel`, `ItemDetailsViewModel`.
+- `Views/Shared/_Layout.cshtml` is now the design shell (fonts, `foundly.css`, footer). New partials: `_Nav` (role-aware navbar + mobile menu), `_Footer`, `_ItemCard`, `_CategoryTiles`, `_QuickRail`, `_HeroSearch`. `_LoginPartial` and the template CSS were removed; `Error` uses the design.
+- `Helpers/Icons.cs`: the design's SVG icons as `@Icons.Pin()` etc. `Helpers/Format.cs`: long dates and `tel:` links.
+- `wwwroot/js/site.js`: **JS feature #6** live search (results update while typing, filters and chips without reload, URL kept in sync), **#7** "Load more" without reload, **#8** "Just found" carousel on the landing page, plus the mobile menu.
+- Changed from the design: item photos are a single image (no extra thumbnails); the details page has no "Sample details" note; the "Follow" social links were left out of the footer.
 
 ---
 

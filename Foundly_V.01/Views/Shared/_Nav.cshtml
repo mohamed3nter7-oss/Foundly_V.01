@@ -1,0 +1,59 @@
+@* Pill navbar from the design. Set ViewData["Nav"] = "Home" or "Browse" to highlight a link,
+   and ViewData["NavLight"] = true on pages with a light header (uses the dark logo).
+   What shows on the right depends on who is signed in:
+     anonymous → Login + Create Account
+     User      → initials + Log out
+     Admin     → Dashboard button + initials + Log out *@
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var current = ViewData["Nav"] as string;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var user = signedIn ? await UserManager.GetUserAsync(User) : null;
+    var homeUrl = Url.Action("Index", "Home");
+    var logo = ViewData["NavLight"] is true ? "~/img/logo-dark.svg" : "~/img/logo-light.svg";
+}
+<nav class="fd-nav" aria-label="Main" data-nav>
+    <a class="fd-logo" asp-controller="Home" asp-action="Index" aria-label="Foundly home"><img src="@Url.Content(logo)" alt="Foundly"></a>
+    <ul class="fd-nav__links" id="main-menu">
+        <li><a asp-controller="Home" asp-action="Index" aria-current="@(current == "Home" ? "page" : null)">Home</a></li>
+        <li><a asp-controller="Items" asp-action="Index" aria-current="@(current == "Browse" ? "page" : null)">Browse Items</a></li>
+        <li><a href="@homeUrl#how">How it works</a></li>
+        <li><a href="@homeUrl#why">About</a></li>
+        @* These only show in the mobile menu, where the buttons on the right are hidden. *@
+        @if (isAdmin)
+        {
+            <li class="nav-extra"><a asp-controller="Admin" asp-action="Index">Dashboard</a></li>
+        }
+        @if (signedIn)
+        {
+            <li class="nav-extra">
+                <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit">Log out</button></form>
+            </li>
+        }
+        else
+        {
+            <li class="nav-extra"><a asp-controller="Account" asp-action="Login">Login</a></li>
+        }
+    </ul>
+    <div class="fd-nav__actions">
+        <a class="fd-btn fd-btn--icon" asp-controller="Items" asp-action="Index" aria-label="Search found items">@Icons.Search()</a>
+        @if (signedIn)
+        {
+            if (isAdmin)
+            {
+                <a class="fd-btn fd-btn--secondary fd-hide-sm" asp-controller="Admin" asp-action="Index">Dashboard</a>
+            }
+            <span class="fd-avatar" title="@user?.FirstName @user?.LastName" aria-hidden="true">@Format.Initials(user?.FirstName, user?.LastName)</span>
+            <form asp-controller="Account" asp-action="Logout" method="post" class="fd-hide-sm">
+                <button type="submit" class="fd-btn fd-btn--icon" aria-label="Log out">@Icons.Logout()</button>
+            </form>
+        }
+        else
+        {
+            <a class="fd-btn fd-btn--secondary fd-hide-sm" asp-controller="Account" asp-action="Login">Login</a>
+            <a class="fd-btn fd-btn--primary fd-btn--arrow nav-register" asp-controller="Account" asp-action="Register">Create Account<span class="fd-btn__arrow">@Icons.Arrow()</span></a>
+        }
+        <button type="button" class="fd-btn fd-btn--icon fd-nav__toggle" aria-label="Open menu" aria-expanded="false" aria-controls="main-menu" data-nav-toggle>@Icons.Menu()</button>
+    </div>
+</nav>

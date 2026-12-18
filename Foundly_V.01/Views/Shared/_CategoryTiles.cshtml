@@ -1,0 +1,11 @@
+@* "What did you lose?" grid: one tile per category with its item count. *@
+@model List<CategoryCount>
+<div class="cat-tiles">
+    @foreach (var cat in Model)
+    {
+        <a class="fd-cat" asp-controller="Items" asp-action="Index" asp-route-categoryId="@cat.CategoryId">
+            <span class="fd-cat__icon">@Icons.Category(cat.CategoryId)</span>
+            <span><span class="fd-cat__name">@cat.Name</span><span class="fd-cat__count">@cat.Count @(cat.Count == 1 ? "item" : "items")</span></span>
+        </a>
+    }
+</div>

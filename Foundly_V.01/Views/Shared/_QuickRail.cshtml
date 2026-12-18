@@ -1,0 +1,9 @@
+@* The round glass column of shortcuts on the left of the homepage hero. *@
+<nav class="fd-rail fd-glass fd-glass--strong home-rail" aria-label="Quick links">
+    <a asp-controller="Home" asp-action="Index" aria-current="page" aria-label="Home">@Icons.Home()</a>
+    <a href="#categories" aria-label="Categories">@Icons.Grid()</a>
+    <a asp-controller="Items" asp-action="Index" aria-label="Browse items">@Icons.Box()</a>
+    <a href="#how" aria-label="How it works">@Icons.Info()</a>
+    <hr>
+    <a asp-controller="Items" asp-action="Index" asp-route-location="Assiut University" aria-label="Near Assiut University">@Icons.Pin(null)</a>
+</nav>

@@ -1,0 +1,172 @@
+@* Item details (ItemDetails.dc.html). Anyone can see the item; only signed-in accounts
+   see who is holding it and how to get it back (Model.CanSeeContact). *@
+@model ItemDetailsViewModel
+@{
+    var item = Model.Item;
+    ViewData["Title"] = item.Name;
+    ViewData["Nav"] = "Browse";
+    ViewData["NavLight"] = true;
+    var available = item.Status == ItemStatus.Available;
+    var tel = Format.Tel(item.ContactPhone);
+    var returnUrl = Url.Action("Details", new { id = item.Id }) + "#contact";
+
+    // "Black leather wallet" → "Black leather" + accent "wallet", like the design's heading.
+    var words = item.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var lastWord = words.Length > 1 ? words[^1] : item.Name;
+    var firstWords = words.Length > 1 ? string.Join(' ', words[..^1]) : "";
+}
+
+<header class="details-header">
+    <partial name="_Nav" />
+</header>
+
+<main class="details-main">
+    <div class="details-top">
+        <a class="fd-btn fd-btn--secondary fd-btn--sm" asp-action="Index">@Icons.ArrowLeft()Back to Browse Items</a>
+        <div class="details-top__right">
+            <p class="fd-overline dt-crumb">Browse <i></i> @item.Category?.Name <i></i> #@item.Reference</p>
+            @if (User.IsInRole(Roles.Admin))
+            {
+                <a class="fd-btn fd-btn--primary fd-btn--sm" asp-controller="Admin" asp-action="Edit" asp-route-id="@item.Id">@Icons.Edit()Edit item</a>
+            }
+        </div>
+    </div>
+
+    <div class="details-body">
+        <div class="details-photo">
+            <img src="@item.ImageUrl" alt="@item.Name">
+            <span class="fd-badge fd-badge--category">@item.Category?.Name</span>
+        </div>
+
+        <div class="details-info">
+            <div class="details-badges">
+                @if (available)
+                {
+                    <span class="fd-badge fd-badge--available">Available for pickup</span>
+                }
+                else
+                {
+                    <span class="fd-badge fd-badge--claimed">Claimed</span>
+                }
+                <span class="fd-badge fd-badge--category">Ref #@item.Reference</span>
+            </div>
+            <h1 class="fd-h1">@if (firstWords != "") { @firstWords<br> }<span class="fd-accent-word">@lastWord</span></h1>
+            <p class="details-description">@item.Description</p>
+            <div>
+                <div class="details-fact"><span class="fd-cat__icon">@Icons.Pin(null)</span><div><span class="details-fact__label">Found at</span><span class="details-fact__value">@item.Location</span></div></div>
+                <div class="details-fact"><span class="fd-cat__icon">@Icons.Calendar(null)</span><div><span class="details-fact__label">Date found</span><span class="details-fact__value">@Format.LongDate(item.DateFound)</span></div></div>
+                <div class="details-fact"><span class="fd-cat__icon">@Icons.Tag()</span><div><span class="details-fact__label">Category</span><span class="details-fact__value">@item.Category?.Name</span></div></div>
+            </div>
+
+            @if (!available)
+            {
+                <section class="fd-retrieve fd-retrieve--claimed" aria-labelledby="claimed-h">
+                    <h3 id="claimed-h" style="color:var(--highlight-ink)">This item has been claimed</h3>
+                    <p>It was returned to its owner and is no longer available. If you believe it’s yours, contact the office holding it with reference #@item.Reference.</p>
+                </section>
+            }
+            else if (Model.CanSeeContact)
+            {
+                <section class="fd-retrieve" aria-labelledby="yours-h">
+                    <h3 id="yours-h">Is this yours?</h3>
+                    <p class="details-retrieve__text">It’s held by the <b>@item.OfficeName</b>. Call them before you go so they can set it aside for you.</p>
+                    <div class="details-retrieve__buttons">
+                        <a class="fd-btn fd-btn--accent fd-btn--arrow" href="@tel" aria-label="Call Now: @item.OfficeName, @item.ContactPhone">Call Now<span class="fd-btn__arrow">@Icons.Arrow()</span></a>
+                        <a class="fd-btn fd-btn--secondary details-retrieve__ghost" href="#contact">Contact &amp; retrieval details</a>
+                    </div>
+                </section>
+            }
+            else
+            {
+                <section class="fd-retrieve" aria-labelledby="yours-h">
+                    <h3 id="yours-h">Is this yours?</h3>
+                    <p class="details-retrieve__text">Log in or create a free account to see who is holding it and how to pick it up.</p>
+                    <div class="details-retrieve__buttons">
+                        <a class="fd-btn fd-btn--accent fd-btn--arrow" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl">Log in to see contact<span class="fd-btn__arrow">@Icons.Arrow()</span></a>
+                        <a class="fd-btn fd-btn--secondary details-retrieve__ghost" asp-controller="Account" asp-action="Register">Create Account</a>
+                    </div>
+                </section>
+            }
+        </div>
+    </div>
+
+    <section id="contact" class="cr" aria-labelledby="cr-h">
+        <div class="cr__head">
+            <div class="details-title"><p class="fd-overline">Pickup details</p><h2 class="fd-h2" id="cr-h">Contact &amp; Retrieval <span class="fd-accent-word">Information</span></h2></div>
+        </div>
+        @if (Model.CanSeeContact)
+        {
+            <div class="cr__body">
+                <dl class="cr__grid">
+                    <div class="cr__tile"><span class="fd-cat__icon">@Icons.Building()</span><div><dt>Responsible office</dt><dd>@item.OfficeName</dd></div></div>
+                    @if (!string.IsNullOrWhiteSpace(item.ContactPerson))
+                    {
+                        <div class="cr__tile"><span class="fd-cat__icon">@Icons.People()</span><div><dt>Contact person <span class="cr__opt">Optional</span></dt><dd>@item.ContactPerson</dd></div></div>
+                    }
+                    <div class="cr__tile"><span class="fd-cat__icon">@Icons.Phone()</span><div><dt>Contact phone</dt><dd><a href="@tel" class="cr__tel">@item.ContactPhone</a></dd></div></div>
+                    @if (!string.IsNullOrWhiteSpace(item.OfficeHours))
+                    {
+                        <div class="cr__tile"><span class="fd-cat__icon">@Icons.Clock()</span><div><dt>Office hours</dt><dd>@item.OfficeHours</dd></div></div>
+                    }
+                    <div class="cr__tile cr__tile--wide"><span class="fd-cat__icon">@Icons.Pin(null)</span><div><dt>Retrieval location</dt><dd>@item.OfficeName</dd><dd class="cr__sub">@item.RetrievalAddress</dd></div></div>
+                    <div class="cr__tile cr__tile--wide"><span class="fd-cat__icon">@Icons.CheckCircle()</span><div><dt>Available contact methods</dt>
+                        <dd class="cr__chips">
+                            @if (item.ByPhone) { <span>@Icons.Phone("sm")By phone</span> }
+                            @if (item.InPerson) { <span>@Icons.Building("sm")In person, during office hours</span> }
+                            @if (item.ByWhatsApp) { <span>@Icons.Chat("sm")WhatsApp</span> }
+                        </dd></div></div>
+                </dl>
+                <aside class="cr__steps" aria-labelledby="cr-s">
+                    <h3 id="cr-s">Retrieval instructions</h3>
+                    <ol>
+                        <li><span class="fd-retrieve__n">1</span><span><b>Contact the office before visiting.</b> They’ll confirm the item is still there and set it aside.</span></li>
+                        <li><span class="fd-retrieve__n">2</span><span><b>Bring a photo ID:</b> national ID, passport or university card.</span></li>
+                        <li><span class="fd-retrieve__n">3</span><span><b>Proof of ownership may be required.</b> Be ready to describe something that isn’t in the photo.</span></li>
+                        <li><span class="fd-retrieve__n">4</span><span><b>Quote reference #@item.Reference</b> at the desk.</span></li>
+                    </ol>
+                    <a class="fd-btn fd-btn--accent fd-btn--lg fd-btn--arrow fd-btn--block details-call" href="@tel" aria-label="Call Now: @item.OfficeName, @item.ContactPhone"><span class="details-call__label">@Icons.Phone()Call Now <span class="cr__num">@item.ContactPhone</span></span><span class="fd-btn__arrow">@Icons.Arrow(null)</span></a>
+                    <p class="cr__fine">Calls the @item.OfficeName directly. Foundly doesn’t charge for calls or pickups.</p>
+                </aside>
+            </div>
+        }
+        else
+        {
+            <div class="details-locked">
+                <span class="fd-cat__icon">@Icons.Lock()</span>
+                <div>
+                    <h3>Sign in to see who is holding this item</h3>
+                    <p>The office name, phone number, opening hours and pickup address are shown to signed-in accounts only. It’s free and takes a minute.</p>
+                </div>
+                <div class="details-locked__buttons">
+                    <a class="fd-btn fd-btn--primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl">Login</a>
+                    <a class="fd-btn fd-btn--secondary" asp-controller="Account" asp-action="Register">Create Account</a>
+                </div>
+            </div>
+        }
+    </section>
+
+    @if (Model.SimilarItems.Count > 0)
+    {
+        <section class="details-similar">
+            <div class="home-section__head">
+                <div class="details-title"><p class="fd-overline">Same category</p><h2 class="fd-h2">Similar <span class="fd-accent-word">items</span></h2></div>
+                <a class="fd-btn fd-btn--secondary fd-btn--arrow" asp-action="Index" asp-route-categoryId="@item.CategoryId">See all @item.Category?.Name.ToLowerInvariant()<span class="fd-btn__arrow">@Icons.Arrow()</span></a>
+            </div>
+            <div class="fd-grid">
+                @foreach (var similar in Model.SimilarItems)
+                {
+                    <partial name="_ItemCard" model="similar" />
+                }
+            </div>
+        </section>
+    }
+</main>
+
+@if (Model.CanSeeContact && available)
+{
+    @* Sticky "Call Now" bar, shown on phones only (see .cr-callbar in site.css). *@
+    <div class="cr-callbar" role="region" aria-label="Contact the office">
+        <div><b>@item.Name</b><span>@item.OfficeName</span></div>
+        <a class="fd-btn fd-btn--accent" href="@tel">@Icons.Phone("sm")Call Now</a>
+    </div>
+}

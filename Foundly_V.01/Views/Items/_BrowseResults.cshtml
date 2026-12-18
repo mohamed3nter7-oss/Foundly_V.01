@@ -1,0 +1,66 @@
+@* The results part of Browse: count, active-filter chips, the cards and "Load more".
+   Rendered inside Index.cshtml, and on its own by ItemsController.Search for site.js. *@
+@model BrowseViewModel
+@{
+    // Link to Browse with the current filters, minus the one named in "without".
+    string UrlWithout(string without) => Url.Action("Index", new
+    {
+        q = without == "q" ? null : Model.Q,
+        categoryId = without == "categoryId" ? null : Model.CategoryId,
+        location = without == "location" ? null : Model.Location,
+        date = without == "date" ? null : Model.Date,
+        status = without == "status" ? null : Model.Status,
+        sort = Model.Sort
+    })!;
+
+    var chips = new List<(string Field, string Label)>();
+    if (!string.IsNullOrWhiteSpace(Model.Q)) chips.Add(("q", $"“{Model.Q.Trim()}”"));
+    if (Model.CategoryId != null) chips.Add(("categoryId", Model.Categories.FirstOrDefault(c => c.Value == Model.CategoryId.ToString())?.Text ?? "Category"));
+    if (!string.IsNullOrEmpty(Model.Location)) chips.Add(("location", Model.Location));
+    if (!string.IsNullOrEmpty(Model.Date) && BrowseViewModel.DateOptions.TryGetValue(Model.Date, out var dateLabel)) chips.Add(("date", dateLabel));
+    if (Model.Status != null) chips.Add(("status", Model.Status.ToString()!));
+
+    var nextPageUrl = Url.Action("Index", new { q = Model.Q, categoryId = Model.CategoryId, location = Model.Location, date = Model.Date, status = Model.Status, sort = Model.Sort, page = Model.Page + 1 });
+}
+
+<div class="fd-results-bar browse-bar">
+    <span><strong data-result-count>@Model.TotalCount @(Model.TotalCount == 1 ? "item" : "items")</strong> @(Model.HasFilters ? "match your search" : "found across Assiut")</span>
+    @if (chips.Count > 0)
+    {
+        <div class="fd-chips">
+            @foreach (var chip in chips)
+            {
+                <a class="fd-chip" href="@UrlWithout(chip.Field)" data-clear="@chip.Field" aria-label="Remove filter @chip.Label">@chip.Label @Icons.Close()</a>
+            }
+            <a class="fd-btn fd-btn--ghost fd-btn--sm" asp-action="Index" data-clear="all">Clear filters</a>
+        </div>
+    }
+</div>
+
+@if (Model.Items.Count > 0)
+{
+    <div class="fd-grid" data-result-grid>
+        @foreach (var item in Model.Items)
+        {
+            <partial name="_ItemCard" model="item" />
+        }
+    </div>
+    @if (Model.HasMore)
+    {
+        <div class="browse-more" data-load-more-wrap>
+            <a class="fd-btn fd-btn--secondary fd-btn--arrow" href="@nextPageUrl" data-load-more data-page="@(Model.Page + 1)">Load more items<span class="fd-btn__arrow">@Icons.Arrow()</span></a>
+        </div>
+    }
+}
+else
+{
+    <div class="fd-empty">
+        <div class="fd-empty__art"><img src="~/img/logo-mark.svg" alt="" style="height:54px"></div>
+        <h2 class="fd-empty__title">No items match your search</h2>
+        <p class="fd-empty__text">Nothing found for these filters yet. Try fewer filters or a different word, or check back tomorrow: new items are added every day.</p>
+        <div class="browse-empty__actions">
+            <a class="fd-btn fd-btn--primary" asp-action="Index" data-clear="all">Clear filters</a>
+            <a class="fd-btn fd-btn--ghost" asp-controller="Home" asp-action="Index">Back to home</a>
+        </div>
+    </div>
+}

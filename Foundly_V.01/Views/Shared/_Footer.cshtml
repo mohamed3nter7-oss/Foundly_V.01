@@ -1,0 +1,25 @@
+@{ var homeUrl = Url.Action("Index", "Home"); }
+<footer class="site-footer">
+    <div class="site-footer__top">
+        <div class="site-footer__about">
+            <img src="~/img/logo-dark.svg" alt="Foundly">
+            <p>A free community service that helps people in Assiut find the belongings they lost across the city.</p>
+        </div>
+        <div class="site-footer__cols">
+            <div class="site-footer__col">
+                <p class="fd-overline">Explore</p>
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <a asp-controller="Items" asp-action="Index">Browse items</a>
+                <a href="@homeUrl#how">How it works</a>
+                <a href="@homeUrl#why">About</a>
+            </div>
+            <div class="site-footer__col">
+                <p class="fd-overline">Contact</p>
+                <span>hello@@foundly.eg</span>
+                <span>+20 88 000 0000</span>
+                <span>Gomhoria St, Assiut</span>
+            </div>
+        </div>
+    </div>
+    <div class="site-footer__bottom"><span>© @DateTime.Today.Year Foundly · Assiut, Egypt</span><span>Lost something? Let’s bring it back.</span></div>
+</footer>

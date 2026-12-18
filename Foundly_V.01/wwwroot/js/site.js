@@ -9,6 +9,9 @@ document.addEventListener("DOMContentLoaded", () => {
     setupDeleteItem();
     setupToggleStatus();
     setupItemForm();
+    setupNavMenu();
+    setupCarousel();
+    setupLiveSearch();
 });
 
 // ---------------------------------------------------------------------------
@@ -277,5 +280,140 @@ function setupItemForm() {
     methods.forEach((m) => m.addEventListener("change", checkMethods));
     form.addEventListener("submit", (e) => {
         if (!checkMethods()) e.preventDefault();
+    });
+}
+
+
+// ---------------------------------------------------------------------------
+// Public pages
+// ---------------------------------------------------------------------------
+
+// Mobile menu: the ☰ button opens and closes the navbar links on small screens.
+function setupNavMenu() {
+    document.querySelectorAll("[data-nav]").forEach((nav) => {
+        const toggle = nav.querySelector("[data-nav-toggle]");
+        if (!toggle) return;
+        toggle.addEventListener("click", () => {
+            const open = nav.classList.toggle("is-open");
+            toggle.setAttribute("aria-expanded", String(open));
+            toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        });
+    });
+}
+
+// "Just found" card on the homepage: previous / next switch between the newest
+// available items without reloading. The items come from data-slides (JSON).
+function setupCarousel() {
+    const card = document.querySelector("[data-carousel]");
+    if (!card) return;
+    const slides = JSON.parse(card.dataset.slides || "[]");
+    if (slides.length < 2) return;
+
+    const img = card.querySelector("[data-slide-img]");
+    const name = card.querySelector("[data-slide-name]");
+    const text = card.querySelector("[data-slide-text]");
+    const link = card.querySelector("[data-slide-link]");
+    const count = card.querySelector("[data-slide-count]");
+    const dots = card.querySelectorAll(".fd-dots i");
+    const pad = (n) => String(n).padStart(2, "0");
+    let index = 0;
+
+    function show(i) {
+        index = (i + slides.length) % slides.length;
+        const slide = slides[index];
+        img.src = slide.img;
+        img.alt = slide.name;
+        name.textContent = slide.name;
+        text.textContent = slide.text;
+        link.href = slide.url;
+        count.textContent = `${pad(index + 1)} / ${pad(slides.length)}`;
+        dots.forEach((dot, d) => dot.classList.toggle("is-active", d === index));
+    }
+
+    card.querySelector("[data-slide-prev]").addEventListener("click", () => show(index - 1));
+    card.querySelector("[data-slide-next]").addEventListener("click", () => show(index + 1));
+}
+
+// Browse: live search. Typing in the search box or changing a filter asks
+// /Items/Search for the matching items and swaps the results in, without a page reload.
+// The address bar is updated too, so the result can be bookmarked or shared.
+function setupLiveSearch() {
+    const form = document.querySelector("[data-browse-form]");
+    const results = document.getElementById("browse-results");
+    if (!form || !results) return;
+    const searchBox = document.querySelector("[data-live-search]");
+    const searchUrl = form.dataset.searchUrl;
+    let timer = null;
+    let lastRequest = 0;
+
+    // Current filters as a query string, without empty values.
+    function query(page) {
+        const params = new URLSearchParams();
+        new FormData(form).forEach((value, key) => {
+            if (String(value).trim() !== "") params.set(key, String(value).trim());
+        });
+        if (page && page > 1) params.set("page", page);
+        return params.toString();
+    }
+
+    async function load(page) {
+        const qs = query(page);
+        const requestId = ++lastRequest;
+        results.classList.add("is-loading");
+        try {
+            const response = await fetch(`${searchUrl}?${qs}`, { headers: { "X-Requested-With": "fetch" } });
+            if (!response.ok) throw new Error(response.status);
+            const html = await response.text();
+            if (requestId !== lastRequest) return;   // a newer search already started
+
+            if (page && page > 1) {
+                // "Load more": add the new cards under the ones already shown.
+                const next = new DOMParser().parseFromString(html, "text/html");
+                const grid = results.querySelector("[data-result-grid]");
+                next.querySelectorAll("[data-result-grid] > *").forEach((card) => grid.appendChild(card));
+                const oldMore = results.querySelector("[data-load-more-wrap]");
+                const newMore = next.querySelector("[data-load-more-wrap]");
+                if (newMore) oldMore.replaceWith(newMore); else oldMore.remove();
+            } else {
+                results.innerHTML = html;
+                history.replaceState(null, "", qs ? `${form.action}?${qs}` : form.action);
+            }
+        } catch {
+            // Network problem: fall back to a normal page load with the same filters.
+            window.location.href = `${form.action}?${qs}`;
+        } finally {
+            if (requestId === lastRequest) results.classList.remove("is-loading");
+        }
+    }
+
+    // Wait until the user stops typing for a moment before searching.
+    searchBox?.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => load(1), 300);
+    });
+    form.querySelectorAll("select").forEach((select) => select.addEventListener("change", () => load(1)));
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearTimeout(timer);
+        load(1);
+    });
+
+    // Chips ("Keys ×"), "Clear filters" and "Load more" are links that also work
+    // without JavaScript; with JavaScript they update the list in place.
+    results.addEventListener("click", (e) => {
+        const clear = e.target.closest("[data-clear]");
+        const more = e.target.closest("[data-load-more]");
+        if (clear) {
+            e.preventDefault();
+            const field = clear.dataset.clear;
+            if (field === "all" || field === "q") searchBox.value = "";
+            form.querySelectorAll("select").forEach((select) => {
+                if (field === "all" ? select.name !== "sort" : select.name === field) select.value = "";
+            });
+            load(1);
+        } else if (more) {
+            e.preventDefault();
+            load(Number(more.dataset.page));
+        }
     });
 }

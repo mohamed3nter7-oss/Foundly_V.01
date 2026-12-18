@@ -1,0 +1,79 @@
+@* Browse Items (Browse.dc.html). Works as a normal GET form without JavaScript;
+   with JavaScript, site.js updates the results while you type (no page reload). *@
+@model BrowseViewModel
+@{
+    ViewData["Title"] = "Browse items";
+    ViewData["Nav"] = "Browse";
+}
+
+<header class="ph-hero-soft ph-dark browse-header">
+    <partial name="_Nav" />
+    <div class="browse-header__body">
+        <div class="browse-header__text">
+            <p class="fd-overline">Browse <i></i> Search <i></i> Filter</p>
+            <h1 class="fd-h1">Explore found <span class="fd-accent-word">items</span></h1>
+            <p class="fd-lead">Everything handed in across Assiut, newest first. Start typing and the list updates as you go.</p>
+        </div>
+        <div class="fd-search browse-search" role="search">
+            @Icons.Search()
+            <label class="fd-sr" for="q">Search found items</label>
+            <input id="q" name="q" type="search" value="@Model.Q" placeholder="Search by name or keyword" form="browse-form" autocomplete="off" data-live-search>
+            <button class="fd-btn fd-btn--primary" type="submit" form="browse-form">Search</button>
+        </div>
+    </div>
+</header>
+
+<main class="browse-main">
+    <form id="browse-form" class="fd-filters fd-glass fd-glass--strong browse-filters" method="get" asp-action="Index" data-browse-form data-search-url="@Url.Action("Search")">
+        <div class="fd-field">
+            <label class="fd-label" for="categoryId">Category</label>
+            <select id="categoryId" name="categoryId" class="fd-select">
+                <option value="">All</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Value" selected="@(Model.CategoryId?.ToString() == cat.Value)">@cat.Text</option>
+                }
+            </select>
+        </div>
+        <div class="fd-field">
+            <label class="fd-label" for="location">Location</label>
+            <select id="location" name="location" class="fd-select">
+                <option value="">All of Assiut</option>
+                @foreach (var place in Locations.All)
+                {
+                    <option value="@place" selected="@(Model.Location == place)">@place</option>
+                }
+            </select>
+        </div>
+        <div class="fd-field">
+            <label class="fd-label" for="date">Date found</label>
+            <select id="date" name="date" class="fd-select">
+                <option value="">Any time</option>
+                @foreach (var option in BrowseViewModel.DateOptions)
+                {
+                    <option value="@option.Key" selected="@(Model.Date == option.Key)">@option.Value</option>
+                }
+            </select>
+        </div>
+        <div class="fd-field">
+            <label class="fd-label" for="status">Status</label>
+            <select id="status" name="status" class="fd-select">
+                <option value="">All</option>
+                <option value="Available" selected="@(Model.Status == ItemStatus.Available)">Available</option>
+                <option value="Claimed" selected="@(Model.Status == ItemStatus.Claimed)">Claimed</option>
+            </select>
+        </div>
+        <div class="fd-field">
+            <label class="fd-label" for="sort">Sort</label>
+            <select id="sort" name="sort" class="fd-select">
+                <option value="">Newest first</option>
+                <option value="old" selected="@(Model.Sort == "old")">Oldest first</option>
+            </select>
+        </div>
+        <noscript><button class="fd-btn fd-btn--primary" type="submit">Apply</button></noscript>
+    </form>
+
+    <div id="browse-results" aria-live="polite">
+        <partial name="_BrowseResults" model="Model" />
+    </div>
+</main>

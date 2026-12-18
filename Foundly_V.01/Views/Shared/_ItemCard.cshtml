@@ -1,0 +1,20 @@
+@* One item card, used on the homepages, Browse and "Similar items". Needs Category loaded. *@
+@model FoundItem
+<article class="fd-card @(Model.Status == ItemStatus.Claimed ? "fd-card--claimed" : "")">
+    <div class="fd-card__media">
+        <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy">
+        <span class="fd-badge fd-badge--category">@Model.Category?.Name</span>
+        <partial name="_StatusBadge" model="Model.Status" />
+    </div>
+    <div class="fd-card__body">
+        <h3 class="fd-card__title">@Model.Name</h3>
+        <ul class="fd-card__meta">
+            <li>@Icons.Pin()@Model.Location</li>
+            <li>@Icons.Calendar()Found @Format.Date(Model.DateFound)</li>
+        </ul>
+        <div class="fd-card__foot">
+            <span class="fd-help">#@Model.Reference</span>
+            <a class="fd-card__link" asp-controller="Items" asp-action="Details" asp-route-id="@Model.Id">View details<span>@Icons.Arrow()</span></a>
+        </div>
+    </div>
+</article>
